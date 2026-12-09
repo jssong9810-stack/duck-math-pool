@@ -4,14 +4,14 @@ export const WORLDS=[
  {id:'rooftop',name:'달빛 루프탑',tag:'세 번째 수영장',answers:66,ducks:20,icon:'🌙',description:'초승달과 별빛이 반짝이는 푸른 밤의 수영장'}
 ];
 export const FACILITIES=[
- {id:'ring',name:'둥실 튜브',price:80,need:0,icon:'◎',file:'float_ring.glb',description:'오리가 튜브에 올라타 느긋하게 빙글빙글 돌아요.'},
- {id:'fountain',name:'춤추는 분수',price:140,need:6,icon:'⛲',file:'fountain.glb',description:'오리가 물줄기를 타고 올라갔다 첨벙 내려와요.'},
- {id:'slide',name:'구름 미끄럼틀',price:220,need:12,icon:'〰',file:'slide.glb',description:'오리들이 줄을 서서 계단을 오르고 쏙 미끄러져요.'},
- {id:'diving',name:'폴짝 다이빙대',price:150,need:20,icon:'↗',file:'diving_board.glb',description:'조심조심 끝까지 간 뒤, 작은 포물선을 그리며 첨벙!'},
- {id:'parasol',name:'느긋한 쉼터',price:100,need:0,icon:'☂',file:'parasol_set.glb',description:'그늘 아래로 오리들이 모여 쉬어요.'},
- {id:'camera',name:'오늘의 사진관',price:120,need:18,icon:'▣',file:'observation_camera.glb',description:'오리들이 나란히 모여 기념사진 포즈를 잡아요.'},
- {id:'lantern',name:'별빛 아치',price:180,need:40,icon:'☆',file:'lantern_arch.glb',description:'반짝이는 아치 아래로 오리들이 퍼레이드를 해요.'},
- {id:'picnic',name:'물가 피크닉',price:160,need:30,icon:'♧',file:'picnic_table.glb',description:'간식 오리들이 유난히 좋아하는 아담한 피크닉 자리.'}
+ {id:'ring',name:'둥실 튜브',price:480,need:0,icon:'◎',file:'float_ring.glb',description:'오리가 튜브에 올라타 느긋하게 빙글빙글 돌아요.'},
+ {id:'fountain',name:'춤추는 분수',price:840,need:36,icon:'⛲',file:'fountain.glb',description:'오리가 물줄기를 타고 올라갔다 첨벙 내려와요.'},
+ {id:'slide',name:'구름 미끄럼틀',price:1320,need:72,icon:'〰',file:'slide.glb',description:'오리들이 줄을 서서 계단을 오르고 쏙 미끄러져요.'},
+ {id:'diving',name:'폴짝 다이빙대',price:900,need:120,icon:'↗',file:'diving_board.glb',description:'조심조심 끝까지 간 뒤, 작은 포물선을 그리며 첨벙!'},
+ {id:'parasol',name:'느긋한 쉼터',price:600,need:0,icon:'☂',file:'parasol_set.glb',description:'그늘 아래로 오리들이 모여 쉬어요.'},
+ {id:'camera',name:'오늘의 사진관',price:720,need:108,icon:'▣',file:'observation_camera.glb',description:'오리들이 나란히 모여 기념사진 포즈를 잡아요.'},
+ {id:'lantern',name:'별빛 아치',price:1080,need:240,icon:'☆',file:'lantern_arch.glb',description:'반짝이는 아치 아래로 오리들이 퍼레이드를 해요.'},
+ {id:'picnic',name:'물가 피크닉',price:960,need:180,icon:'♧',file:'picnic_table.glb',description:'간식 오리들이 유난히 좋아하는 아담한 피크닉 자리.'}
 ];
 export const EVENTS=[
  {id:'first-friends',name:'처음 만난 친구',ids:[1,2],kind:'circle',description:'기본 꽥꽥이가 새 친구에게 수영장을 한 바퀴 소개했어요.'},

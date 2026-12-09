@@ -85,3 +85,14 @@ body.teacher-mode>header,body.teacher-mode>main,body.teacher-mode .toaststack{di
 /* 사진·백업 보조 창 */
 .photo-view{display:block;width:100%;border-radius:14px;border:1px solid #dbe5d6;margin:10px 0}
 .backup-text{width:100%;min-height:150px;font:13px/1.5 ui-monospace,monospace;border:1px solid #d5dfcb;border-radius:12px;padding:10px;background:#fffef7;color:#355e46;resize:vertical}
+
+/* 도장판 */
+.stamp-line{display:inline-block;margin-top:2px}.stamp-line button{font-weight:700}
+.stamp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.stamp-slot{position:relative;aspect-ratio:1;border:2px dashed #cfdcc4;border-radius:50%;display:grid;place-items:center;align-content:center;gap:2px;background:#fffef6;color:#9aab8e}
+.stamp-slot small{font-size:13px;font-variant-numeric:tabular-nums}
+.stamp-slot.bonus{border-color:#e7cf8d}
+.stamp-slot em{position:absolute;top:-6px;right:-4px;font:700 11px/18px system-ui;font-style:normal;background:#edc35d;color:#3c3418;border-radius:9px;padding:0 6px}
+.stamp-slot.on{border:2px solid #c9654a;background:#fff4ef;color:#b24f36;transform:rotate(-8deg)}
+.stamp-slot .stamp-mark{font:800 clamp(16px,4vw,22px)/1 system-ui;letter-spacing:-1px}
+@media (max-width:420px){.stamp-grid{gap:6px}}

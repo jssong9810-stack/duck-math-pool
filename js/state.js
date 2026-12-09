@@ -1,10 +1,16 @@
 import {GROUPS,FACILITIES,WORLDS,EVENTS,SPECIALS} from './data.js';
 import {MATH_TYPES} from './math.js';
 // Each entry is the chance used by the NEXT correct answer after that many misses.
-// E[T] = 1 + .99 + .99*.70 + .99*.70*.40 + .99*.70*.40*.14 = 2.999008.
-export const ARRIVAL_CHANCES=Object.freeze([0.01,0.30,0.60,0.86,1]);
+// 12회 수업용: 평균 정답 약 5개마다 한 마리, 8번째 정답에는 반드시 등장. 하루 만날 수 있는 수는 duckAllowance가 정한다.
+export const ARRIVAL_CHANCES=Object.freeze([0.05,0.10,0.15,0.22,0.30,0.42,0.60,1]);
+// 수업 계획: 12회. 남은 오리를 남은 수업 수로 나눠 그날 만날 수 있는 오리 수를 정한다(학생마다 다름).
+export const PLAN_DAYS=12, STAMP_GOAL=12, STAMP_REWARDS=Object.freeze({4:300,8:500,12:1000});
+export function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+function rollDay(s,date){if(!s.today||s.today.date!==date)s.today={date,correct:0,ducks:0};}
+export function duckAllowance(s,date=localDate()){const todayDucks=s.today&&s.today.date===date?s.today.ducks:0;const atStart=Math.max(0,33-s.owned.length+todayDucks);const before=(s.days||[]).filter(d=>d!==date).length;const remDays=Math.max(1,PLAN_DAYS-before);return Math.min(atStart,Math.max(1,Math.ceil(atStart/remDays)));}
 export function randomBag(seed){let x=seed>>>0;const rnd=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};return GROUPS.flatMap(g=>{const a=[...g];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;});}
-export function newState(seed=Math.floor(Math.random()*0xffffffff)){return {version:1,arrivalModel:2,arrivalMisses:0,seed,started:false,total:0,drops:0,owned:[1],bag:randomBag(seed),facilities:[],world:'garden',discoveries:[],names:{},target:null,settings:{grade:3,types:['g3_add','g3_mul','g3_div'],muted:false,volume:.55,fractionRules:{}},createdAt:Date.now(),lastSaved:Date.now(),completed:false};}
+export function newState(seed=Math.floor(Math.random()*0xffffffff)){return {version:1,arrivalModel:2,arrivalMisses:0,seed,started:false,total:0,drops:0,owned:[1],bag:randomBag(seed),facilities:[],world:'garden',days:[],today:{date:'',correct:0,ducks:0},stamps:[],discoveries:[],names:{},target:null,settings:{grade:3,types:['g3_add','g3_mul','g3_div'],muted:false,volume:.55,fractionRules:{}},createdAt:Date.now(),lastSaved:Date.now(),completed:false};}
 export function sanitizeState(raw){
  if(!raw||raw.version!==1)throw Error('이 게임의 저장 파일이 아니에요.');
  const finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
@@ -13,7 +19,10 @@ export function sanitizeState(raw){
  s.bag=[...(Array.isArray(raw.bag)?raw.bag:[]).filter(n=>Number.isInteger(n)&&n>=2&&n<=33),...randomBag(s.seed)].filter((x,i,a)=>a.indexOf(x)===i);
  // Ownership is authoritative: never reconstruct random arrivals from total answers.
  // Legacy saves retain all their ducks; the new lottery begins at 1%.
- s.arrivalMisses=raw.arrivalModel===2?Math.min(4,Math.max(0,Math.floor(finite(raw.arrivalMisses,0)))):0;
+ s.arrivalMisses=raw.arrivalModel===2?Math.min(ARRIVAL_CHANCES.length-1,Math.max(0,Math.floor(finite(raw.arrivalMisses,0)))):0;
+ const dates=v=>(Array.isArray(v)?v:[]).filter((x,i,a)=>typeof x==='string'&&DATE_RE.test(x)&&a.indexOf(x)===i);
+ s.days=dates(raw.days).slice(-200);s.stamps=dates(raw.stamps).slice(0,PLAN_DAYS);
+ const t=raw.today&&typeof raw.today==='object'?raw.today:{};s.today=typeof t.date==='string'&&DATE_RE.test(t.date)?{date:t.date,correct:Math.max(0,Math.floor(finite(t.correct,0))),ducks:Math.max(0,Math.floor(finite(t.ducks,0)))}:{date:'',correct:0,ducks:0};
  s.facilities=(Array.isArray(raw.facilities)?raw.facilities:[]).filter((x,i,a)=>FACILITIES.some(f=>f.id===x)&&a.indexOf(x)===i);
  s.discoveries=(Array.isArray(raw.discoveries)?raw.discoveries:[]).filter((x,i,a)=>EVENTS.some(e=>e.id===x)&&a.indexOf(x)===i);
  s.world=WORLDS.some(w=>w.id===raw.world&&s.total>=w.answers&&s.owned.length>=w.ducks)?raw.world:'garden';
@@ -23,25 +32,31 @@ export function sanitizeState(raw){
  s.settings.fractionRules={};for(let g=3;g<=6;g++){const r=set.fractionRules?.[g];s.settings.fractionRules[g]={mixed:r?.mixed===true,reduced:r?.reduced===true};}
  s.started=!!raw.started;s.createdAt=finite(raw.createdAt,Date.now());s.completed=s.owned.length===33;s.target=SPECIALS.some(x=>x.id===raw.target&&s.total>=x.need)&&!s.owned.includes(raw.target)?raw.target:null;return s;
 }
-export function progress(s){
+export function progress(s,date=localDate()){
  const complete=s.owned.length>=33;
- const misses=Math.min(4,Math.max(0,Math.floor(Number(s.arrivalMisses)||0)));
- const chance=complete?0:ARRIVAL_CHANCES[misses];
- return {complete,misses,chance,percent:Math.round(chance*100),attempt:misses+1};
+ const misses=Math.min(ARRIVAL_CHANCES.length-1,Math.max(0,Math.floor(Number(s.arrivalMisses)||0)));
+ const allowance=complete?0:duckAllowance(s,date),todayDucks=s.today&&s.today.date===date?s.today.ducks:0,todayCorrect=s.today&&s.today.date===date?s.today.correct:0;
+ const capped=!complete&&todayDucks>=allowance;
+ const chance=complete||capped?0:ARRIVAL_CHANCES[misses];
+ return {complete,misses,chance,percent:Math.round(chance*100),attempt:misses+1,allowance,todayDucks,todayCorrect,capped,stamped:(s.stamps||[]).includes(date)};
 }
-export function answerCorrect(s,rng=Math.random){
- const before=progress(s);let roll=null;
- if(!before.complete){roll=rng();if(!Number.isFinite(roll)||roll<0||roll>=1)throw new RangeError('난수는 0 이상 1 미만이어야 해요.');}
- s.total++;s.drops+=20;let duck=null;
- if(!before.complete){
+export function answerCorrect(s,rng=Math.random,date=localDate()){
+ rollDay(s,date);if(!s.days.includes(date))s.days.push(date);
+ const before=progress(s,date);let roll=null;
+ if(!before.complete&&!before.capped){roll=rng();if(!Number.isFinite(roll)||roll<0||roll>=1)throw new RangeError('난수는 0 이상 1 미만이어야 해요.');}
+ s.total++;s.drops+=20;s.today.correct++;let duck=null;
+ if(!before.complete&&!before.capped){
   if(roll<before.chance){
    duck=s.target&&!s.owned.includes(s.target)?s.target:s.bag.find(id=>!s.owned.includes(id));
-   if(duck){s.owned.push(duck);s.target=null;s.arrivalMisses=0;}
-  }else s.arrivalMisses=Math.min(4,before.misses+1);
+   if(duck){s.owned.push(duck);s.target=null;s.arrivalMisses=0;s.today.ducks++;}
+  }else s.arrivalMisses=Math.min(ARRIVAL_CHANCES.length-1,before.misses+1);
  }
+ let stamp=null;
+ if(s.today.correct===STAMP_GOAL&&!s.stamps.includes(date)&&s.stamps.length<PLAN_DAYS){s.stamps.push(date);const reward=STAMP_REWARDS[s.stamps.length]||0;s.drops+=reward;stamp={count:s.stamps.length,reward};}
  let justCompleted=false;
  if(s.owned.length===33&&!s.completed){s.completed=true;s.drops+=300;justCompleted=true;}
- return {duck,drops:20,justCompleted,rolledChance:before.chance,nextChance:progress(s).chance};
+ const after=progress(s,date);
+ return {duck,drops:20,justCompleted,rolledChance:before.chance,nextChance:after.chance,capped:after.capped,justCapped:!before.capped&&after.capped,stamp};
 }
 export function buyFacility(s,id){const f=FACILITIES.find(x=>x.id===id);if(!f||s.facilities.includes(id)||s.total<f.need||s.drops<f.price)return false;s.drops-=f.price;s.facilities.push(id);return true;}
 export function chooseTarget(s,id){const d=SPECIALS.find(x=>x.id===id);if(!d||s.total<d.need||s.owned.includes(id))return false;s.target=id;return true;}
