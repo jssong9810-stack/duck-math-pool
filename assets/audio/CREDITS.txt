@@ -1,0 +1,5 @@
+Original audio composed and synthesized for 꽥! 수학 수영장.
+No third-party recordings, sample packs, copyrighted songs or meme samples were used.
+Poolside and Rooftop: 90 BPM, 24 bars, 64-second circular arrangements.
+All instruments, water, impacts, duck voice and effects are generated from oscillators and seeded noise.
+Source: source/audio/compose_audio.py

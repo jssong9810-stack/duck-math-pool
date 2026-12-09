@@ -1,0 +1,185 @@
+{
+  "tileWidth": 256,
+  "tileHeight": 256,
+  "frames": 8,
+  "columns": 8,
+  "rows": 1,
+  "orthoSpan": 4.8,
+  "origin": [
+    128,
+    190
+  ],
+  "pixelsPerUnit": 53.333333333333336,
+  "yawStep": 0.7853981633974483,
+  "camera": {
+    "theta": 0.56,
+    "phi": 0.78
+  },
+  "ducks": [
+    {
+      "id": 1,
+      "file": "duck_01.webp",
+      "thumbnail": "thumb_01.webp"
+    },
+    {
+      "id": 2,
+      "file": "duck_02.webp",
+      "thumbnail": "thumb_02.webp"
+    },
+    {
+      "id": 3,
+      "file": "duck_03.webp",
+      "thumbnail": "thumb_03.webp"
+    },
+    {
+      "id": 4,
+      "file": "duck_04.webp",
+      "thumbnail": "thumb_04.webp"
+    },
+    {
+      "id": 5,
+      "file": "duck_05.webp",
+      "thumbnail": "thumb_05.webp"
+    },
+    {
+      "id": 6,
+      "file": "duck_06.webp",
+      "thumbnail": "thumb_06.webp"
+    },
+    {
+      "id": 7,
+      "file": "duck_07.webp",
+      "thumbnail": "thumb_07.webp"
+    },
+    {
+      "id": 8,
+      "file": "duck_08.webp",
+      "thumbnail": "thumb_08.webp"
+    },
+    {
+      "id": 9,
+      "file": "duck_09.webp",
+      "thumbnail": "thumb_09.webp"
+    },
+    {
+      "id": 10,
+      "file": "duck_10.webp",
+      "thumbnail": "thumb_10.webp"
+    },
+    {
+      "id": 11,
+      "file": "duck_11.webp",
+      "thumbnail": "thumb_11.webp"
+    },
+    {
+      "id": 12,
+      "file": "duck_12.webp",
+      "thumbnail": "thumb_12.webp"
+    },
+    {
+      "id": 13,
+      "file": "duck_13.webp",
+      "thumbnail": "thumb_13.webp"
+    },
+    {
+      "id": 14,
+      "file": "duck_14.webp",
+      "thumbnail": "thumb_14.webp"
+    },
+    {
+      "id": 15,
+      "file": "duck_15.webp",
+      "thumbnail": "thumb_15.webp"
+    },
+    {
+      "id": 16,
+      "file": "duck_16.webp",
+      "thumbnail": "thumb_16.webp"
+    },
+    {
+      "id": 17,
+      "file": "duck_17.webp",
+      "thumbnail": "thumb_17.webp"
+    },
+    {
+      "id": 18,
+      "file": "duck_18.webp",
+      "thumbnail": "thumb_18.webp"
+    },
+    {
+      "id": 19,
+      "file": "duck_19.webp",
+      "thumbnail": "thumb_19.webp"
+    },
+    {
+      "id": 20,
+      "file": "duck_20.webp",
+      "thumbnail": "thumb_20.webp"
+    },
+    {
+      "id": 21,
+      "file": "duck_21.webp",
+      "thumbnail": "thumb_21.webp"
+    },
+    {
+      "id": 22,
+      "file": "duck_22.webp",
+      "thumbnail": "thumb_22.webp"
+    },
+    {
+      "id": 23,
+      "file": "duck_23.webp",
+      "thumbnail": "thumb_23.webp"
+    },
+    {
+      "id": 24,
+      "file": "duck_24.webp",
+      "thumbnail": "thumb_24.webp"
+    },
+    {
+      "id": 25,
+      "file": "duck_25.webp",
+      "thumbnail": "thumb_25.webp"
+    },
+    {
+      "id": 26,
+      "file": "duck_26.webp",
+      "thumbnail": "thumb_26.webp"
+    },
+    {
+      "id": 27,
+      "file": "duck_27.webp",
+      "thumbnail": "thumb_27.webp"
+    },
+    {
+      "id": 28,
+      "file": "duck_28.webp",
+      "thumbnail": "thumb_28.webp"
+    },
+    {
+      "id": 29,
+      "file": "duck_29.webp",
+      "thumbnail": "thumb_29.webp"
+    },
+    {
+      "id": 30,
+      "file": "duck_30.webp",
+      "thumbnail": "thumb_30.webp"
+    },
+    {
+      "id": 31,
+      "file": "duck_31.webp",
+      "thumbnail": "thumb_31.webp"
+    },
+    {
+      "id": 32,
+      "file": "duck_32.webp",
+      "thumbnail": "thumb_32.webp"
+    },
+    {
+      "id": 33,
+      "file": "duck_33.webp",
+      "thumbnail": "thumb_33.webp"
+    }
+  ]
+}

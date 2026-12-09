@@ -1,0 +1,331 @@
+{
+  "camera": {
+    "theta": 0.56,
+    "phi": 0.78
+  },
+  "coordinate_system": "+Y up; origin is projected original GLB pivot in pixels; orthoSpan is vertical world units; file is relative to this manifest",
+  "assets": [
+    {
+      "id": "slide",
+      "file": "slide.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 6.995648960297446,
+      "widthWorld": 6.995648960297446,
+      "origin": [
+        295.34478933745527,
+        437.16825475400407
+      ],
+      "framing": [
+        -3.228325731965371,
+        -2.2170932621022934,
+        3.7673232283320752,
+        4.778555698195152
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "fountain",
+      "file": "fountain.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 2.425991800935598,
+      "widthWorld": 2.425991800935598,
+      "origin": [
+        320.0,
+        362.28844751204997
+      ],
+      "framing": [
+        -1.212995900467799,
+        -1.0526967958763482,
+        1.212995900467799,
+        1.3732950050592498
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "float_ring",
+      "file": "float_ring.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 1.783817470667804,
+      "widthWorld": 1.783817470667804,
+      "origin": [
+        320.0,
+        352.802036829309
+      ],
+      "framing": [
+        -0.891908735333902,
+        -0.8004824128813863,
+        0.891908735333902,
+        0.9833350577864177
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "diving_board",
+      "file": "diving_board.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 3.3540778494805825,
+      "widthWorld": 3.3540778494805825,
+      "origin": [
+        359.3595536806768,
+        391.42568803880897
+      ],
+      "framing": [
+        -1.883312373436854,
+        -1.3027149901545423,
+        1.4707654760437285,
+        2.0513628593260402
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": -1.5707963267948966,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "parasol_set",
+      "file": "parasol_set.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 5.367203716609177,
+      "widthWorld": 5.367203716609177,
+      "origin": [
+        335.34624648835853,
+        433.0179886181659
+      ],
+      "framing": [
+        -2.812299407036336,
+        -1.7358040949372238,
+        2.554904309572841,
+        3.6313996216719535
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "lantern_arch",
+      "file": "lantern_arch.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 4.513455544116403,
+      "widthWorld": 4.513455544116403,
+      "origin": [
+        320.0,
+        431.4751398274642
+      ],
+      "framing": [
+        -2.2567277720582015,
+        -1.470574509737234,
+        2.2567277720582015,
+        3.0428810343791692
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "observation_camera",
+      "file": "observation_camera.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 1.9057187192671177,
+      "widthWorld": 1.9057187192671179,
+      "origin": [
+        395.6831987720377,
+        475.43282033296373
+      ],
+      "framing": [
+        -1.1782201231240064,
+        -0.49002930448197823,
+        0.7274985961431115,
+        1.4156894147851395
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 3.141592653589793,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "rooftop_pergola",
+      "file": "rooftop_pergola.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 6.753759393608569,
+      "widthWorld": 6.753759393608569,
+      "origin": [
+        320.40143771958935,
+        403.4286682959236
+      ],
+      "framing": [
+        -3.3811159683193246,
+        -2.4964778964920233,
+        3.3726434252892448,
+        4.257281497116546
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "palm_planter",
+      "file": "palm_planter.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 4.726675824893495,
+      "widthWorld": 4.726675824893495,
+      "origin": [
+        298.56998865866944,
+        450.33504747842744
+      ],
+      "framing": [
+        -2.2050680428619653,
+        -1.4007574154895153,
+        2.5216077820315297,
+        3.3259184094039798
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "pool_ladder",
+      "file": "pool_ladder.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 1.9004088321537762,
+      "widthWorld": 1.9004088321537762,
+      "origin": [
+        316.4596317383809,
+        474.1369851277446
+      ],
+      "framing": [
+        -0.9396916862121101,
+        -0.4925117787357613,
+        0.9607171459416661,
+        1.4078970534180149
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "lifebuoy_stand",
+      "file": "lifebuoy_stand.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 1.673358321544776,
+      "widthWorld": 1.673358321544776,
+      "origin": [
+        320.0,
+        483.86282149743386
+      ],
+      "framing": [
+        -0.836679160772388,
+        -0.4082397608590488,
+        0.836679160772388,
+        1.2651185606857274
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "pool_sign",
+      "file": "pool_sign.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 2.3282309698780885,
+      "widthWorld": 2.3282309698780885,
+      "origin": [
+        327.30080426154956,
+        437.88306233050446
+      ],
+      "framing": [
+        -1.190674795230853,
+        -0.7352733028422481,
+        1.1375561746472356,
+        1.5929576670358405
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "treasure_chest",
+      "file": "treasure_chest.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 1.7506369319385833,
+      "widthWorld": 1.7506369319385833,
+      "origin": [
+        308.2956583663795,
+        456.5501941763789
+      ],
+      "framing": [
+        -0.8433027585820378,
+        -0.5018031331746763,
+        0.9073341733565454,
+        1.2488337987639069
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "picnic_table",
+      "file": "picnic_table.png",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 2.9747924377801116,
+      "widthWorld": 2.9747924377801116,
+      "origin": [
+        320.0,
+        374.0537597796699
+      ],
+      "framing": [
+        -1.4873962188900558,
+        -1.2361482254117047,
+        1.4873962188900558,
+        1.738644212368407
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    }
+  ]
+}

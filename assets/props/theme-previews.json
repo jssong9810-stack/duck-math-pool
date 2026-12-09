@@ -1,0 +1,164 @@
+{
+  "camera": {
+    "theta": 0.56,
+    "phi": 0.78
+  },
+  "coordinate_system": "+Y up, +Z front, original GLB ground pivot; origin is in image pixels; orthoSpan is vertical world units; preview file is relative to theme-previews.json",
+  "assets": [
+    {
+      "id": "cloud_gateway",
+      "title": "구름 사이 무지개 문",
+      "glb": "cloud_gateway.glb",
+      "bytes": 602736,
+      "triangles": 26320,
+      "renderMeshes": 6,
+      "parts": 36,
+      "bounds": [
+        [
+          -2.57,
+          0.0,
+          -0.52
+        ],
+        [
+          2.57,
+          3.9723,
+          0.5155
+        ]
+      ],
+      "dimensions": [
+        5.14,
+        3.9723,
+        1.0354999999999999
+      ],
+      "anchors": {
+        "walkway_center": [
+          0,
+          0,
+          0
+        ],
+        "opening_width": 2.75,
+        "opening_height": 2.9,
+        "presentation_front": [
+          0,
+          1.8,
+          1
+        ],
+        "placement": {
+          "position": [
+            0,
+            0.35,
+            -6.45
+          ],
+          "yaw": 0,
+          "scale": 1,
+          "meaning": "Back deck, front faces toward +Z and the pool; choose a clear segment of the rear border."
+        }
+      },
+      "file": "previews/theme-cloud-gateway.webp",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 5.334838634244436,
+      "widthWorld": 5.334838634244436,
+      "origin": [
+        321.91173033931796,
+        439.4487171055445
+      ],
+      "framing": [
+        -2.683354899735422,
+        -1.6717323939572286,
+        2.651483734509014,
+        3.6631062402872074
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    },
+    {
+      "id": "moon_pavilion",
+      "title": "별이 쉬어 가는 달 정원",
+      "glb": "moon_pavilion.glb",
+      "bytes": 302292,
+      "triangles": 12284,
+      "renderMeshes": 6,
+      "parts": 24,
+      "bounds": [
+        [
+          -2.008,
+          0.0,
+          -2.008
+        ],
+        [
+          2.008,
+          3.859916394930735,
+          2.008
+        ]
+      ],
+      "dimensions": [
+        4.016,
+        3.859916394930735,
+        4.016
+      ],
+      "anchors": {
+        "moon_center": [
+          -0.18,
+          2.1,
+          0.0
+        ],
+        "presentation_front": [
+          0,
+          2,
+          1
+        ],
+        "pendants": [
+          [
+            0.47,
+            2.38,
+            0.16
+          ],
+          [
+            1.02,
+            1.8,
+            0.12
+          ],
+          [
+            1.4,
+            1.15,
+            0.08
+          ]
+        ],
+        "placement": {
+          "position": [
+            4.6,
+            0.35,
+            -7.9
+          ],
+          "yaw": 0,
+          "scale": 1,
+          "meaning": "Rear deck; 4m round platform should remain outside the pool. Front faces +Z."
+        }
+      },
+      "file": "previews/theme-moon-pavilion.webp",
+      "width": 640,
+      "height": 640,
+      "orthoSpan": 5.247263523666314,
+      "widthWorld": 5.247263523666314,
+      "origin": [
+        320.0,
+        423.32456797883094
+      ],
+      "framing": [
+        -2.623631761833157,
+        -1.7764892045614378,
+        2.623631761833157,
+        3.4707743191048763
+      ],
+      "theta": 0.56,
+      "phi": 0.78,
+      "yaw": 0.0,
+      "transparent": true,
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    }
+  ]
+}

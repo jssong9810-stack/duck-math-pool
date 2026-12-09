@@ -1,0 +1,344 @@
+[
+  {
+    "id": 11,
+    "filename": "duck_11_fried_egg.glb",
+    "name": "달걀후라이 오리",
+    "subtitle": "달걀을 쓴 오리라니, 조금 헷갈려요.",
+    "color": "#f4d387",
+    "traits": [
+      "흰 몸",
+      "노른자 무늬",
+      "달걀후라이 모자"
+    ],
+    "triangles": 35200,
+    "bytes": 851912,
+    "meshCount": 9
+  },
+  {
+    "id": 12,
+    "filename": "duck_12_popcorn.glb",
+    "name": "팝콘 몰래 먹은 오리",
+    "subtitle": "등에도 팝콘 한 알이 붙어 있어요.",
+    "color": "#eaa19d",
+    "traits": [
+      "빨강·흰 줄무늬",
+      "팝콘 머리",
+      "영화표 목걸이"
+    ],
+    "triangles": 39952,
+    "bytes": 976672,
+    "meshCount": 10
+  },
+  {
+    "id": 13,
+    "filename": "duck_13_ramen.glb",
+    "name": "3분 라면 오리",
+    "subtitle": "모자에서 면발 한 가닥이 삐져나왔어요.",
+    "color": "#e8c48d",
+    "traits": [
+      "면발 무늬",
+      "컵라면 모자",
+      "젓가락 장식"
+    ],
+    "triangles": 32848,
+    "bytes": 816220,
+    "meshCount": 12
+  },
+  {
+    "id": 14,
+    "filename": "duck_14_mint_choco.glb",
+    "name": "민초는 내 편 오리",
+    "subtitle": "민초 친구는 언제나 환영이에요.",
+    "color": "#a4d9c6",
+    "traits": [
+      "민트색 몸",
+      "초콜릿 조각",
+      "쿠키 머리띠"
+    ],
+    "triangles": 32376,
+    "bytes": 793632,
+    "meshCount": 10
+  },
+  {
+    "id": 15,
+    "filename": "duck_15_bubble_bath.glb",
+    "name": "목욕 끝내기 싫은 오리",
+    "subtitle": "머리 위 거품에도 작은 오리가 있어요.",
+    "color": "#b5dce8",
+    "traits": [
+      "하늘색 몸",
+      "거품 모자",
+      "작은 고무 오리"
+    ],
+    "triangles": 36400,
+    "bytes": 884780,
+    "meshCount": 13
+  },
+  {
+    "id": 16,
+    "filename": "duck_16_rain_cloud.glb",
+    "name": "나만 비 오는 오리",
+    "subtitle": "작은 먹구름이 졸졸 따라다녀요.",
+    "color": "#9babbf",
+    "traits": [
+      "빗방울 무늬",
+      "먹구름 머리장식",
+      "물방울 구슬"
+    ],
+    "triangles": 37848,
+    "bytes": 915984,
+    "meshCount": 10
+  },
+  {
+    "id": 17,
+    "filename": "duck_17_raincoat.glb",
+    "name": "철저한 우비 오리",
+    "subtitle": "물 위에 있어도 비는 피하고 싶어요.",
+    "color": "#f2d05b",
+    "traits": [
+      "우비 모자",
+      "짧은 우비 망토",
+      "접힌 우산"
+    ],
+    "triangles": 42736,
+    "bytes": 1026376,
+    "meshCount": 11
+  },
+  {
+    "id": 18,
+    "filename": "duck_18_rainbow_post.glb",
+    "name": "무지개 배달 오리",
+    "subtitle": "가방 속 편지는 모두 다른 색이에요.",
+    "color": "#d3c6cf",
+    "traits": [
+      "무지개 띠",
+      "배달 가방",
+      "색색 편지"
+    ],
+    "triangles": 31072,
+    "bytes": 749540,
+    "meshCount": 12
+  },
+  {
+    "id": 19,
+    "filename": "duck_19_sunflower.glb",
+    "name": "해바라기인 척 오리",
+    "subtitle": "꽃처럼 보여도 분명히 오리예요.",
+    "color": "#bcd589",
+    "traits": [
+      "초록 몸",
+      "해바라기 꽃잎 장식",
+      "잎 장식"
+    ],
+    "triangles": 39184,
+    "bytes": 948452,
+    "meshCount": 9
+  },
+  {
+    "id": 20,
+    "filename": "duck_20_frog_disguise.glb",
+    "name": "개구리 모임 간 오리",
+    "subtitle": "머리띠에만 개구리 눈이 달렸어요.",
+    "color": "#a1ce85",
+    "traits": [
+      "초록 물방울무늬",
+      "개구리 눈 머리띠"
+    ],
+    "triangles": 33968,
+    "bytes": 808912,
+    "meshCount": 11
+  },
+  {
+    "id": 21,
+    "filename": "duck_21_pirate.glb",
+    "name": "길 잃은 해적 오리",
+    "subtitle": "보물지도의 목적지는 우리 집이에요.",
+    "color": "#9c7967",
+    "traits": [
+      "해적 모자",
+      "나침반",
+      "집으로 가는 지도"
+    ],
+    "triangles": 34628,
+    "bytes": 840656,
+    "meshCount": 13
+  },
+  {
+    "id": 22,
+    "filename": "duck_22_detective.glb",
+    "name": "아직 단서 없는 탐정 오리",
+    "subtitle": "메모가 자기 자신을 가리키고 있어요.",
+    "color": "#cdbb9d",
+    "traits": [
+      "체크무늬",
+      "탐정 모자",
+      "작은 돋보기"
+    ],
+    "triangles": 34032,
+    "bytes": 833880,
+    "meshCount": 11
+  },
+  {
+    "id": 23,
+    "filename": "duck_23_wizard.glb",
+    "name": "주문 틀린 마법사 오리",
+    "subtitle": "모자 끝에서 꽃이 피어 버렸어요.",
+    "color": "#a393c4",
+    "traits": [
+      "금색 별무늬",
+      "마법사 모자",
+      "엉뚱한 꽃"
+    ],
+    "triangles": 34592,
+    "bytes": 842480,
+    "meshCount": 12
+  },
+  {
+    "id": 24,
+    "filename": "duck_24_robot.glb",
+    "name": "꽥.EXE 오리",
+    "subtitle": "정상 작동 중… 아마도요.",
+    "color": "#b7c7cd",
+    "traits": [
+      "은빛 회로 무늬",
+      "USB 장식",
+      "전원 표시"
+    ],
+    "triangles": 29560,
+    "bytes": 723824,
+    "meshCount": 11
+  },
+  {
+    "id": 25,
+    "filename": "duck_25_magnet.glb",
+    "name": "다 붙어 버린 자석 오리",
+    "subtitle": "클립과 열쇠까지 달라붙었어요.",
+    "color": "#a38ba6",
+    "traits": [
+      "빨강·파랑 몸",
+      "자석 머리띠",
+      "금속 소품"
+    ],
+    "triangles": 34480,
+    "bytes": 825716,
+    "meshCount": 11
+  },
+  {
+    "id": 26,
+    "filename": "duck_26_astronaut.glb",
+    "name": "지구 구경 온 오리",
+    "subtitle": "목적지는 지구의 수영장이에요.",
+    "color": "#899aba",
+    "traits": [
+      "별자리 무늬",
+      "투명 헬멧",
+      "산소통"
+    ],
+    "triangles": 35072,
+    "bytes": 831196,
+    "meshCount": 11
+  },
+  {
+    "id": 27,
+    "filename": "duck_27_ghost.glb",
+    "name": "귀신 분장한 오리",
+    "subtitle": "무서운 망토에 꽃 패치가 붙었어요.",
+    "color": "#d7e1e3",
+    "traits": [
+      "우윳빛 몸",
+      "얼굴이 보이는 망토",
+      "호박 목걸이"
+    ],
+    "triangles": 49624,
+    "bytes": 1185400,
+    "meshCount": 14
+  },
+  {
+    "id": 28,
+    "filename": "duck_28_pixel.glb",
+    "name": "8비트 출신 오리",
+    "subtitle": "몸은 둥글지만 고향은 네모난 세상이에요.",
+    "color": "#a8bfcc",
+    "traits": [
+      "픽셀 무늬",
+      "계단 모양 별 머리띠"
+    ],
+    "triangles": 30724,
+    "bytes": 744316,
+    "meshCount": 9
+  },
+  {
+    "id": 29,
+    "filename": "duck_29_doodle.glb",
+    "name": "낙서장 오리",
+    "subtitle": "등에는 그리지 말라는 쪽지가 있어요.",
+    "color": "#e0d8c1",
+    "traits": [
+      "크레용 낙서",
+      "두 가지 색 지우개 모자"
+    ],
+    "triangles": 29536,
+    "bytes": 724424,
+    "meshCount": 10
+  },
+  {
+    "id": 30,
+    "filename": "duck_30_parcel.glb",
+    "name": "열어 보지 마 택배 오리",
+    "subtitle": "상자 틈으로 금빛 열쇠가 보여요.",
+    "color": "#c6a47c",
+    "traits": [
+      "택배 테이프 무늬",
+      "작은 상자",
+      "금빛 열쇠"
+    ],
+    "triangles": 30996,
+    "bytes": 763044,
+    "meshCount": 11
+  },
+  {
+    "id": 31,
+    "filename": "duck_31_mimic.glb",
+    "name": "누구 흉내 내는 오리",
+    "subtitle": "고양이, 꿀벌, 물고기가 다 섞였어요.",
+    "color": "#d6bd74",
+    "traits": [
+      "꿀벌 줄무늬",
+      "고양이 귀",
+      "물고기 목걸이"
+    ],
+    "triangles": 32244,
+    "bytes": 781704,
+    "meshCount": 11
+  },
+  {
+    "id": 32,
+    "filename": "duck_32_red_button.glb",
+    "name": "누르지 마 오리",
+    "subtitle": "그렇게 크게 써 두면 더 궁금하잖아요.",
+    "color": "#d6bf6c",
+    "traits": [
+      "주의 표시 무늬",
+      "큰 빨간 버튼",
+      "누르지 마 표시"
+    ],
+    "triangles": 30256,
+    "bytes": 753144,
+    "meshCount": 11
+  },
+  {
+    "id": 33,
+    "filename": "duck_33_six_seven.glb",
+    "name": "67오리",
+    "subtitle": "머리 위 숫자만 유난히 눈에 띄어요.",
+    "color": "#d8d7db",
+    "traits": [
+      "하얀 몸",
+      "파란 6",
+      "빨간 7 머리띠"
+    ],
+    "triangles": 32288,
+    "bytes": 781932,
+    "meshCount": 10
+  }
+]
