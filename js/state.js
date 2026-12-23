@@ -1,4 +1,4 @@
-import {GROUPS,FACILITIES,WORLDS,EVENTS,SPECIALS} from './data.js';
+import {GROUPS,FACILITIES,WORLDS,EVENTS,SPECIALS,MOODS,LOVE_STEPS,SNACK_PRICE,SHOW_PRICE} from './data.js';
 import {MATH_TYPES} from './math.js';
 // Each entry is the chance used by the NEXT correct answer after that many misses.
 // 12회 수업용: 평균 정답 약 5개마다 한 마리, 8번째 정답에는 반드시 등장. 하루 만날 수 있는 수는 duckAllowance가 정한다.
@@ -12,7 +12,7 @@ const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
 function rollDay(s,date){if(!s.today||s.today.date!==date)s.today={date,correct:0,ducks:0};}
 export function duckAllowance(s,date=localDate()){const todayDucks=s.today&&s.today.date===date?s.today.ducks:0;const atStart=Math.max(0,33-s.owned.length+todayDucks);const before=(s.days||[]).filter(d=>d!==date).length;const remDays=Math.max(1,PLAN_DAYS-before);return Math.min(atStart,Math.max(1,Math.ceil(atStart/remDays)));}
 export function randomBag(seed){let x=seed>>>0;const rnd=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};return GROUPS.flatMap(g=>{const a=[...g];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;});}
-export function newState(seed=Math.floor(Math.random()*0xffffffff)){return {version:1,arrivalModel:2,arrivalMisses:0,seed,started:false,total:0,drops:0,owned:[1],bag:randomBag(seed),facilities:[],world:'garden',days:[],today:{date:'',correct:0,ducks:0},stamps:[],discoveries:[],names:{},target:null,settings:{grade:3,types:['g3_add','g3_mul','g3_div'],muted:false,volume:.55,fractionRules:{}},createdAt:Date.now(),lastSaved:Date.now(),completed:false};}
+export function newState(seed=Math.floor(Math.random()*0xffffffff)){return {version:1,arrivalModel:2,arrivalMisses:0,seed,started:false,total:0,drops:0,owned:[1],bag:randomBag(seed),facilities:[],world:'garden',days:[],today:{date:'',correct:0,ducks:0},stamps:[],discoveries:[],snacks:{},moods:[],mood:{sky:'',water:''},names:{},target:null,settings:{grade:3,types:['g3_add','g3_mul','g3_div'],muted:false,volume:.55,fractionRules:{}},createdAt:Date.now(),lastSaved:Date.now(),completed:false};}
 export function sanitizeState(raw){
  if(!raw||raw.version!==1)throw Error('이 게임의 저장 파일이 아니에요.');
  const finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
@@ -30,6 +30,9 @@ export function sanitizeState(raw){
  s.world=WORLDS.some(w=>w.id===raw.world&&s.total>=w.answers&&s.owned.length>=w.ducks)?raw.world:'garden';
  const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
  s.names={};for(const [id,v] of Object.entries(plain(raw.names)?raw.names:{})){if(String(Number(id))===id&&s.owned.includes(Number(id))&&typeof v==='string')s.names[id]=v.replace(/[\x00-\x1f]/g,'').slice(0,16);}
+ s.snacks={};for(const [id,v] of Object.entries(plain(raw.snacks)?raw.snacks:{})){const n=Math.min(LOVE_STEPS.at(-1),Math.floor(finite(v,0)));if(s.owned.includes(Number(id))&&n>0)s.snacks[Number(id)]=n;}
+ s.moods=(Array.isArray(raw.moods)?raw.moods:[]).filter((x,i,a)=>MOODS.some(m=>m.id===x)&&a.indexOf(x)===i);
+ for(const k of ['sky','water']){const v=raw.mood?.[k];s.mood[k]=s.moods.includes(v)&&MOODS.some(m=>m.id===v&&m.kind===k)?v:'';}
  const set=plain(raw.settings)?raw.settings:{};s.settings.grade=Math.max(1,Math.min(6,Math.floor(finite(set.grade,3))));s.settings.types=Array.isArray(set.types)?[...new Set(set.types.filter(x=>MATH_TYPES.some(t=>t.id===x)))]:[];if(!s.settings.types.length)s.settings.types=MATH_TYPES.filter(t=>t.grade===s.settings.grade).map(t=>t.id);s.settings.muted=!!set.muted;s.settings.volume=Math.min(1,Math.max(0,finite(set.volume,.55)));
  s.settings.fractionRules={};for(let g=3;g<=6;g++){const r=set.fractionRules?.[g];s.settings.fractionRules[g]={mixed:r?.mixed===true,reduced:r?.reduced===true};}
  s.started=!!raw.started;s.createdAt=finite(raw.createdAt,Date.now());s.completed=s.owned.length===33;s.target=SPECIALS.some(x=>x.id===raw.target&&s.total>=x.need)&&!s.owned.includes(raw.target)?raw.target:null;return s;
@@ -65,3 +68,8 @@ export function chooseTarget(s,id){const d=SPECIALS.find(x=>x.id===id);if(!d||s.
 export function availableEvents(s){return EVENTS.filter(e=>!s.discoveries.includes(e.id)&&e.ids.every(id=>s.owned.includes(id)));}
 export function discover(s,id){const e=EVENTS.find(x=>x.id===id);if(!e||s.discoveries.includes(id)||!e.ids.every(x=>s.owned.includes(x)))return false;s.discoveries.push(id);s.drops+=10;return true;}
 export function isWorldUnlocked(s,id){const w=WORLDS.find(x=>x.id===id);return !!w&&s.total>=w.answers&&s.owned.length>=w.ducks;}
+
+export function loveLevel(s,id){const n=s.snacks[id]||0;return LOVE_STEPS.filter(x=>n>=x).length;}
+export function feedDuck(s,id){if(!s.owned.includes(id)||s.drops<SNACK_PRICE||loveLevel(s,id)>=LOVE_STEPS.length)return null;const before=loveLevel(s,id);s.drops-=SNACK_PRICE;s.snacks[id]=(s.snacks[id]||0)+1;const level=loveLevel(s,id);return {level,up:level>before};}
+export function buyShow(s){if(s.drops<SHOW_PRICE)return false;s.drops-=SHOW_PRICE;return true;}
+export function chooseMood(s,kind,id){if(!id){s.mood[kind]='';return 'on';}const m=MOODS.find(x=>x.id===id&&x.kind===kind);if(!m)return false;let r='on';if(!s.moods.includes(id)){if(s.drops<m.price)return false;s.drops-=m.price;s.moods.push(id);r='bought';}s.mood[kind]=id;return r;}

@@ -96,3 +96,8 @@ body.teacher-mode>header,body.teacher-mode>main,body.teacher-mode .toaststack{di
 .stamp-slot.on{border:2px solid #c9654a;background:#fff4ef;color:#b24f36;transform:rotate(-8deg)}
 .stamp-slot .stamp-mark{font:800 clamp(16px,4vw,22px)/1 system-ui;letter-spacing:-1px}
 @media (max-width:420px){.stamp-grid{gap:6px}}
+
+.hearts{color:#d6336c;letter-spacing:1px;font-size:14px}.hearts i{color:#c9ced6;font-style:normal}
+.mood-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mood{min-height:52px;padding:8px;border:2px solid #cfdde6;border-radius:12px;background:#fff;color:#23415a;font:inherit;font-size:14px;cursor:pointer}
+.mood small{display:block;font-size:12px}.mood.on{border-color:#168cd8;background:#e4f4ff}.mood:disabled{opacity:.5;cursor:default}

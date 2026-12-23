@@ -1,5 +1,5 @@
-import { WORLDS, FACILITIES, EVENTS, SPECIALS, SAVE_KEY } from './data.js';
-import { newState, sanitizeState, progress, answerCorrect, buyFacility, chooseTarget, availableEvents, discover, isWorldUnlocked, ARRIVAL_CHANCES, STAMP_GOAL, STAMP_REWARDS, PLAN_DAYS, DAILY_LIMIT } from './state.js';
+import { WORLDS, FACILITIES, EVENTS, SPECIALS, SAVE_KEY, MOODS, LOVE_STEPS, SNACK_PRICE, SHOW_PRICE } from './data.js';
+import { newState, sanitizeState, progress, answerCorrect, buyFacility, chooseTarget, availableEvents, discover, isWorldUnlocked, ARRIVAL_CHANCES, STAMP_GOAL, STAMP_REWARDS, PLAN_DAYS, DAILY_LIMIT, loveLevel, feedDuck, buyShow, chooseMood } from './state.js';
 import { MATH_TYPES, generateQuestion, gradeAnswer, formatAnswer } from './math.js';
 import { AudioEngine } from './audio.js';
 import { PoolScene } from './scene.js';
@@ -176,17 +176,25 @@ function renderMath() {
   panel.innerHTML = `<div class="qhead"><span class="qtype">${h(type?.label || '수학 문제')}</span><span class="qnumber">QUESTION ${String(state.total + (answered ? 0 : 1)).padStart(3, '0')}</span></div><div class="eyebrow">ONE ANSWER, ONE STEP CLOSER</div><h3>${answered ? '잘했어요, 한 걸음 더!' : '빈칸에 들어갈 수는?'}</h3>${questionVisual(q)}<div class="question${q.display.some(t => (t.text || '').length > 12) ? ' word-question' : ''}" aria-label="${h(q.prompt)}">${questionMarkup(q)}</div><form id="answer-form" novalidate><label class="answer-label" for="answer-input">나의 답</label><input class="answer${answered ? ' good' : ''}" id="answer-input" name="answer" type="text" inputmode="${['fraction','pair','time','comparison','remainder'].includes(q.inputKind) ? 'text' : q.inputKind === 'decimal' ? 'decimal' : 'numeric'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" value="${h(currentInput)}" ${answered ? 'readonly' : ''} aria-describedby="answer-guide feedback"><div class="answer-row"><span id="answer-guide">${h(inputHint)}</span><button type="button" class="linkbtn" data-action="hint">힌트 보기</button></div>${formatRules ? `<div class="answer-format-rule">${h(formatRules)} 자연수가 답이면 자연수만 써도 돼요.</div>` : ''}<div id="feedback" class="feedback ${h(feedbackKind)}" role="status">${h(feedback)}</div><div id="hint-slot">${hintShown && !answered ? `<div class="hint-box">${h(q.hint)}</div>` : ''}${answered ? `<div class="hint-box">${mathText(q.explanation)}<br>정답: ${mathText(formatAnswer(q, state.settings.fractionRules?.[q.grade] || {}))}</div>` : ''}</div>${answered ? '<button class="primary" type="button" data-action="next">다음 문제 풀기 →</button>' : '<button class="primary" type="submit">정답 확인</button>'}</form><div class="qfooter">${state.owned.length === 33 ? '모든 오리를 만났어요! 물방울을 모아 수영장을 더 꾸며 보세요.' : '정답마다 물방울 20개를 받아요.<br>오리는 중복 없이 새 친구로 찾아와요.'}<br>${(() => { const sp = progress(state); return `<span class="stamp-line">${sp.stamped ? '오늘의 도장 완료 ✓' : `오늘의 도장까지 정답 ${Math.max(0, STAMP_GOAL - sp.todayCorrect)}개`} · <button data-action="stamps">도장판 ${state.stamps.length} / ${PLAN_DAYS}</button></span><br>`; })()}${state.room ? `<span class="room-chip">입장 코드 ${h(formatCode(state.room.code))}</span> · ${[...new Set(state.settings.types.map(id => typeMap.get(id)?.grade))].sort().join(', ')}학년 ${state.settings.types.length}가지 유형<br>` : ''}<button data-action="enter-code">${state.room ? '다른 입장 코드 넣기' : '입장 코드 넣기'}</button>${saveWarning ? '<br>자동 저장이 어려워요. 설정(⚙)에서 기록을 백업해 주세요.' : ''}</div>`;
 }
 
+const hearts = id => { const n = loveLevel(state, id); return `<span class="hearts" role="img" aria-label="친밀도 ${n}단계">${'♥'.repeat(n)}<i>${'♥'.repeat(5 - n)}</i></span>`; };
+const syncBest = view => view?.setBest?.(state.owned.filter(id => loveLevel(state, id) >= 5));
+function shopExtras() {
+  const short = price => `물방울 ${price - state.drops}개 더 모으기`;
+  const moodGroup = (kind, title) => `<article class="item"><h4>${title}</h4><div class="mood-list"><button class="mood${state.mood[kind] ? '' : ' on'}" data-action="mood" data-kind="${kind}" data-id="">원래대로</button>${MOODS.filter(m => m.kind === kind).map(m => { const own = state.moods.includes(m.id), on = state.mood[kind] === m.id; return `<button class="mood${on ? ' on' : ''}" data-action="mood" data-kind="${kind}" data-id="${m.id}" ${!own && state.drops < m.price ? 'disabled' : ''}>${m.icon} ${h(m.name)}<small>${on ? '지금 사용 중' : own ? '바꾸기' : `물방울 ${m.price}개`}</small></button>`; }).join('')}</div></article>`;
+  return `<article class="item"><div class="item-top"><span class="item-icon" aria-hidden="true">🎆</span><div class="item-name"><h4>깜짝 쇼</h4><span class="price">물방울 ${SHOW_PRICE}개</span></div></div><p>10초 동안 불꽃놀이와 비눗방울, 무지개가 펼쳐져요. 몇 번이든 열 수 있어요.</p><button class="buy" data-action="show" ${state.drops < SHOW_PRICE ? 'disabled' : ''}>${state.drops < SHOW_PRICE ? short(SHOW_PRICE) : '쇼 시작하기'}</button></article><article class="item"><h4>♥ 오리 간식</h4><p>오리를 누르면 물방울 ${SNACK_PRICE}개로 간식을 줄 수 있어요. 하트 5개를 채우면 빙글빙글 특별한 춤을 춰요.</p></article>${moodGroup('sky', '하늘 바꾸기')}${moodGroup('water', '물빛 바꾸기')}`;
+}
+
 function renderShop() {
   panel.innerHTML = `<div class="eyebrow">MAKE THEIR DAY A LITTLE DIFFERENT</div><h3>놀거리가 늘어나는 수영장</h3><p>설치한 시설은 오리들이 직접 이용해요.<br>공간을 옮겨도 구입한 시설은 함께 갑니다.</p>${FACILITIES.map(f => {
     const owned = state.facilities.includes(f.id), locked = state.total < f.need, affordable = state.drops >= f.price;
     return `<article class="item"><div class="item-top"><span class="item-icon" aria-hidden="true">${h(f.icon)}</span><div class="item-name"><h4>${h(f.name)}</h4><span class="${owned ? 'installed' : 'price'}">${owned ? '✓ 설치했어요' : `물방울 ${f.price}개`}</span></div></div><p>${h(f.description)}</p>${owned && f.id === 'camera' ? '<button class="buy" data-action="photo">지금 수영장 사진 남기기</button>' : `<button class="buy" data-action="buy" data-id="${h(f.id)}" ${owned || locked || !affordable ? 'disabled' : ''}>${owned ? '오리들이 이용하고 있어요' : locked ? `누적 정답 ${f.need}개에 열려요` : !affordable ? `물방울 ${f.price - state.drops}개 더 모으기` : '수영장에 설치하기'}</button>`}</article>`;
-  }).join('')}`;
+  }).join('')}${shopExtras()}`;
 }
 
 function renderCollection() {
   panel.innerHTML = `<div class="collection-top"><h3>우리 수영장의 친구들</h3><span>${state.owned.length} / 33종</span></div><p>만난 오리를 누르면 가까이 볼 수 있어요.<br>이름도 새로 붙여 줄 수 있습니다.</p><div class="collection">${Array.from({ length: 33 }, (_, i) => i + 1).map(id => {
     const owned = state.owned.includes(id), thumbnail = thumbnails.get(id);
-    return `<button class="duckcard${owned ? '' : ' locked'}" data-action="select-duck" data-id="${id}" ${owned ? `aria-label="${h(duckName(id))} 자세히 보기"` : 'disabled aria-label="아직 만나지 못한 오리"'}><small>${String(id).padStart(2, '0')}</small>${owned && thumbnail ? `<img src="${h(thumbnail)}" alt="${h(originalName(id))}">` : `<div class="ghost" data-thumbnail="${id}">${owned ? '· ·' : '?'}</div>`}<strong>${owned ? h(duckName(id)) : '아직 만나지 못했어요'}</strong></button>`;
+    return `<button class="duckcard${owned ? '' : ' locked'}" data-action="select-duck" data-id="${id}" ${owned ? `aria-label="${h(duckName(id))} 자세히 보기"` : 'disabled aria-label="아직 만나지 못한 오리"'}><small>${String(id).padStart(2, '0')}</small>${owned && thumbnail ? `<img src="${h(thumbnail)}" alt="${h(originalName(id))}">` : `<div class="ghost" data-thumbnail="${id}">${owned ? '· ·' : '?'}</div>`}<strong>${owned ? h(duckName(id)) : '아직 만나지 못했어요'}</strong>${owned ? hearts(id) : ''}</button>`;
   }).join('')}</div>`;
   for (const id of state.owned) requestThumbnail(id);
 }
@@ -326,7 +334,7 @@ function showDuck(id, focus = true) {
   id = Number(id); if (!state.owned.includes(id)) return;
   selectedDuck = id; const item = catalogMap.get(id);
   const box = $('#duck-info'); box.hidden = false;
-  box.innerHTML = `<button class="close" data-action="close-duck" aria-label="오리 정보 닫기">×</button><small>DUCK ${String(id).padStart(2, '0')}</small><h3>${h(duckName(id))}</h3>${state.names[id] ? `<p>${h(originalName(id))}</p>` : ''}<p>${h(item?.subtitle || '우리 수영장에 온 친구예요.')}</p><p>${h(item?.traits?.join(' · ') || '')}</p><button class="rename" data-action="rename" data-id="${id}">이름 붙여 주기</button>${state.facilities.includes('camera') ? ' <button class="rename" data-action="photo">사진 남기기</button>' : ''}`;
+  box.innerHTML = `<button class="close" data-action="close-duck" aria-label="오리 정보 닫기">×</button><small>DUCK ${String(id).padStart(2, '0')}</small><h3>${h(duckName(id))}</h3>${state.names[id] ? `<p>${h(originalName(id))}</p>` : ''}<p>${h(item?.subtitle || '우리 수영장에 온 친구예요.')}</p><p>${h(item?.traits?.join(' · ') || '')}</p><p>${hearts(id)} ${loveLevel(state, id) >= 5 ? '최고의 단짝이에요!' : `다음 하트까지 간식 ${LOVE_STEPS[loveLevel(state, id)] - (state.snacks[id] || 0)}개`}</p>${loveLevel(state, id) >= 5 ? '' : `<button class="rename" data-action="feed" data-id="${id}" ${state.drops < SNACK_PRICE ? 'disabled' : ''}>간식 주기 · 물방울 ${SNACK_PRICE}개</button> `}<button class="rename" data-action="rename" data-id="${id}">이름 붙여 주기</button>${state.facilities.includes('camera') ? ' <button class="rename" data-action="photo">사진 남기기</button>' : ''}`;
   if (focus && scene) scene.focusDuck(id);
 }
 function renameDuck(id) {
@@ -364,7 +372,7 @@ function buildScene() {
       created = new CanvasPoolScene(viewport, callbacks, catalog);
       console.info('3D graphics acceleration unavailable; using renders of the same models.');
     }
-    scene = created;
+    scene = created; created.mood = { ...state.mood }; syncBest(created);
     await created.init(state.world, [...state.owned], [...state.facilities]);
     if (generation !== sceneGeneration) { created.dispose(); return; }
     $('#load-status').classList.add('hidden'); audio.setScene(state.world); scheduleEvents(6000); pumpThumbnails();
@@ -553,6 +561,19 @@ document.addEventListener('click', event => {
     const id = button.dataset.id;
     if (buyFacility(state, id)) { const f = FACILITIES.find(x => x.id === id); save(); refreshSide(); audio.play('purchase'); enqueueScene(view => view.installFacility(id)); toast(`${f.name} 설치 완료!`, '잠시 구경하면 오리들이 시설을 이용해요.'); }
   } else if (action === 'select-duck') showDuck(Number(button.dataset.id));
+  else if (action === 'feed') {
+    const id = Number(button.dataset.id), r = feedDuck(state, id);
+    if (r) { save(); refreshSide(); showDuck(id, false); syncBest(scene); scene?.cheer?.(id, r.level >= 5); audio.play(r.up ? 'purchase' : 'quack'); if (r.up) toast(`${duckName(id)}와 하트 ${r.level}개!`, r.level >= 5 ? '이제 가끔 빙글빙글 춤을 춰요.' : '간식을 더 주면 더 친해져요.'); }
+  }
+  else if (action === 'show') {
+    if (!scene?.playShow) toast('이 기기에서는 쇼를 볼 수 없어요', '물방울은 그대로 있어요.');
+    else if (scene.show) toast('지금 쇼가 열리고 있어요', '끝나면 다시 열 수 있어요.');
+    else if (state.drops >= SHOW_PRICE && scene.playShow()) { buyShow(state); save(); refreshSide(); audio.play('purchase'); }
+  }
+  else if (action === 'mood') {
+    if (!scene?.setMood) toast('이 기기에서는 분위기를 바꿀 수 없어요', '물방울은 그대로 있어요.');
+    else { const r = chooseMood(state, button.dataset.kind, button.dataset.id); if (r) { save(); refreshSide(); scene.setMood(state.mood); if (r === 'bought') audio.play('purchase'); } }
+  }
   else if (action === 'close-duck') $('#duck-info').hidden = true;
   else if (action === 'rename') renameDuck(Number(button.dataset.id));
   else if (action === 'worlds') showWorlds();

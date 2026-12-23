@@ -33,3 +33,15 @@ export const EVENTS=[
 export const SPECIALS=[{id:21,need:18},{id:23,need:24},{id:25,need:30},{id:26,need:36},{id:32,need:54},{id:33,need:67}];
 export const GROUPS=[[2,3,9,10],[4,15,5,8],[6,19,20,7],[11,12,13,14],[24,25,16,17],[18,21,22,30],[23,26,27,28],[29,31,32,33]];
 export const SAVE_KEY='duck-math-pool-v1';
+
+export const SNACK_PRICE=50, SHOW_PRICE=200;
+// 하트 1~5단계에 필요한 누적 간식 수 (한 마리 15개 = 물방울 750개)
+export const LOVE_STEPS=Object.freeze([1,3,6,10,15]);
+export const MOODS=Object.freeze([
+ {id:'sunset',kind:'sky',icon:'🌇',name:'노을 하늘',price:800},
+ {id:'night',kind:'sky',icon:'🌌',name:'별이 뜬 밤하늘',price:1200},
+ {id:'mint',kind:'water',icon:'🟢',name:'민트색 물',price:400},
+ {id:'pink',kind:'water',icon:'🌸',name:'분홍색 물',price:600},
+ {id:'violet',kind:'water',icon:'🔮',name:'보라색 물',price:800},
+ {id:'gold',kind:'water',icon:'✨',name:'황금색 물',price:1500},
+]);
