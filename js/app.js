@@ -1,5 +1,5 @@
 import { WORLDS, FACILITIES, EVENTS, SPECIALS, SAVE_KEY } from './data.js';
-import { newState, sanitizeState, progress, answerCorrect, buyFacility, chooseTarget, availableEvents, discover, isWorldUnlocked, ARRIVAL_CHANCES, STAMP_GOAL, STAMP_REWARDS, PLAN_DAYS } from './state.js';
+import { newState, sanitizeState, progress, answerCorrect, buyFacility, chooseTarget, availableEvents, discover, isWorldUnlocked, ARRIVAL_CHANCES, STAMP_GOAL, STAMP_REWARDS, PLAN_DAYS, DAILY_LIMIT } from './state.js';
 import { MATH_TYPES, generateQuestion, gradeAnswer, formatAnswer } from './math.js';
 import { AudioEngine } from './audio.js';
 import { PoolScene } from './scene.js';
@@ -80,7 +80,7 @@ function updateHeader() {
   $('#correct-total').textContent = state.total.toLocaleString();
   const p = progress(state), complete = state.owned.length === 33;
   $('#arrival-title').textContent = complete ? '서른세 마리, 모두 만났어요!' : p.capped ? '오늘의 오리를 다 만났어요' : `오리 등장 확률 ${p.percent}%`;
-  $('#arrival-number').textContent = complete ? '33 / 33' : `오늘 ${p.todayDucks} / ${p.allowance}`;
+  $('#arrival-number').textContent = complete ? '33 / 33' : DAILY_LIMIT ? `오늘 ${p.todayDucks} / ${p.allowance}` : `${String(state.owned.length).padStart(2, '0')} → ${String(Math.min(33, state.owned.length + 1)).padStart(2, '0')}`;
   $('#gauge-fill').style.width = `${complete ? 100 : p.percent}%`;
   const gauge = $('.gauge'); gauge.setAttribute('aria-valuemin', '0'); gauge.setAttribute('aria-valuemax', '100'); gauge.setAttribute('aria-valuenow', String(complete ? 100 : p.percent)); gauge.setAttribute('aria-label', complete ? '오리 수집 완료' : '다음 정답의 오리 등장 확률'); gauge.setAttribute('aria-valuetext', complete ? '33종 수집 완료' : `${p.percent}%`);
   $('#gauge-text').textContent = complete ? `누적 정답 ${state.total}개` : p.capped ? '다음 시간에 새 오리가 기다려요' : '정답을 맞히면 이 확률로 추첨!';
@@ -250,7 +250,7 @@ function renderSettings(error = '') {
       ${g >= 3 ? `<fieldset class="fraction-settings"><legend>분수 정답 설정</legend><p>${g}학년 분수 문제에 적용돼요.${g === 3 ? ' 분수 바꾸기는 문제에서 요구한 모양으로 답해요.' : ''}</p><div class="fraction-rule-grid"><label><input type="checkbox" data-rule="mixed" data-grade="${g}" ${rules.mixed ? 'checked' : ''}>가분수 정답은 대분수로 나타내야 정답 인정</label><label><input type="checkbox" data-rule="reduced" data-grade="${g}" ${rules.reduced ? 'checked' : ''}>기약분수로 약분해야 정답 인정</label></div></fieldset>` : ''}</div></section>`;
     }).join('')}</div>
     <p class="curriculum-note">2022 개정 수학 교육과정의 1~2·3~4·5~6학년군 학습 내용을 바탕으로 구성했어요. 학년별 목록은 제공된 사진을 따르며, 심화·연계 연습도 포함합니다.</p>
-    <details class="game-settings"><summary>소리와 저장 기록 설정</summary><div class="modal-line"><label for="volume-control">소리 크기</label><input id="volume-control" data-setting="volume" type="range" min="0" max="1" step="0.05" value="${draft.volume}" aria-label="소리 크기"><button class="secondary" data-action="settings-mute">${draft.muted ? '소리 켜기' : '소리 끄기'}</button></div><div class="help">시간제한은 없어요. 틀려도 보상은 줄어들지 않아요.<br>정답마다 오리 등장 추첨! 못 만나면 확률이 조금씩 올라가고, 8번째 정답에는 반드시 만나요.<br>오리는 하루에 만날 수 있는 수가 정해져 있어요. 남은 오리를 남은 수업에 고르게 나눠요.<br>수업 날마다 정답 12개를 맞히면 도장 하나! 4·8·12번째 도장에는 보너스 물방울이 있어요.</div><div class="modal-line"><button class="secondary" data-action="backup">기록 백업하기</button><button class="secondary" data-action="restore">백업 불러오기</button><button class="danger" data-action="reset-request">처음부터 다시</button></div></details>
+    <details class="game-settings"><summary>소리와 저장 기록 설정</summary><div class="modal-line"><label for="volume-control">소리 크기</label><input id="volume-control" data-setting="volume" type="range" min="0" max="1" step="0.05" value="${draft.volume}" aria-label="소리 크기"><button class="secondary" data-action="settings-mute">${draft.muted ? '소리 켜기' : '소리 끄기'}</button></div><div class="help">시간제한은 없어요. 틀려도 보상은 줄어들지 않아요.<br>정답마다 오리 등장 추첨! 못 만나면 확률이 조금씩 올라가고, 8번째 정답에는 반드시 만나요.<br>수업 날마다 정답 12개를 맞히면 도장 하나! 4·8·12번째 도장에는 보너스 물방울이 있어요.</div><div class="modal-line"><button class="secondary" data-action="backup">기록 백업하기</button><button class="secondary" data-action="restore">백업 불러오기</button><button class="danger" data-action="reset-request">처음부터 다시</button></div></details>
     <div class="selection-bottom"><div id="settings-error" class="feedback error" role="status">${h(error)}</div><button class="primary" data-action="apply-settings">${settingsStart ? '선택한 문제로 수영장 출발!' : '선택한 유형으로 풀기'} <span id="selection-button-count">(${draft.types.size}개)</span></button></div>`;
   const scroll = modal.scrollTop;
   if (modalKind === 'settings' && !modalBack.hidden) { modal.innerHTML = html; modal.scrollTop = scroll; }
@@ -264,7 +264,7 @@ function openStudentSettings() {
     <p>푸는 문제는 선생님이 정한 방에 따라 정해져요.</p>${room}
     <div class="modal-line"><button class="secondary" data-action="enter-code">${state.room ? '다른 입장 코드 넣기' : '입장 코드 넣기'}</button></div>
     <div class="modal-line"><label for="volume-control">소리 크기</label><input id="volume-control" data-setting="volume-live" type="range" min="0" max="1" step="0.05" value="${state.settings.volume}" aria-label="소리 크기"><button class="secondary" data-action="student-mute">${state.settings.muted ? '소리 켜기' : '소리 끄기'}</button></div>
-    <div class="help">시간제한은 없어요. 틀려도 보상은 줄어들지 않아요.<br>정답마다 오리 등장 추첨! 못 만나면 확률이 조금씩 올라가고, 8번째 정답에는 반드시 만나요.<br>오리는 하루에 만날 수 있는 수가 정해져 있어요. 남은 오리를 남은 수업에 고르게 나눠요.<br>수업 날마다 정답 12개를 맞히면 도장 하나! 4·8·12번째 도장에는 보너스 물방울이 있어요.</div>
+    <div class="help">시간제한은 없어요. 틀려도 보상은 줄어들지 않아요.<br>정답마다 오리 등장 추첨! 못 만나면 확률이 조금씩 올라가고, 8번째 정답에는 반드시 만나요.<br>수업 날마다 정답 12개를 맞히면 도장 하나! 4·8·12번째 도장에는 보너스 물방울이 있어요.</div>
     <div class="modal-line"><button class="secondary" data-action="backup">기록 백업하기</button><button class="secondary" data-action="restore">백업 불러오기</button><button class="danger" data-action="reset-request">처음부터 다시</button></div>`);
 }
 

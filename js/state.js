@@ -4,6 +4,8 @@ import {MATH_TYPES} from './math.js';
 // 12회 수업용: 평균 정답 약 5개마다 한 마리, 8번째 정답에는 반드시 등장. 하루 만날 수 있는 수는 duckAllowance가 정한다.
 export const ARRIVAL_CHANCES=Object.freeze([0.05,0.10,0.15,0.22,0.30,0.42,0.60,1]);
 // 수업 계획: 12회. 남은 오리를 남은 수업 수로 나눠 그날 만날 수 있는 오리 수를 정한다(학생마다 다름).
+// 하루 오리 제한: false면 하루에 만날 수 있는 오리 수 제한 없이 확률로만 만난다. (true로 바꾸면 다시 켜짐)
+export const DAILY_LIMIT=false;
 export const PLAN_DAYS=12, STAMP_GOAL=12, STAMP_REWARDS=Object.freeze({4:300,8:500,12:1000});
 export function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
@@ -36,7 +38,7 @@ export function progress(s,date=localDate()){
  const complete=s.owned.length>=33;
  const misses=Math.min(ARRIVAL_CHANCES.length-1,Math.max(0,Math.floor(Number(s.arrivalMisses)||0)));
  const allowance=complete?0:duckAllowance(s,date),todayDucks=s.today&&s.today.date===date?s.today.ducks:0,todayCorrect=s.today&&s.today.date===date?s.today.correct:0;
- const capped=!complete&&todayDucks>=allowance;
+ const capped=DAILY_LIMIT&&!complete&&todayDucks>=allowance;
  const chance=complete||capped?0:ARRIVAL_CHANCES[misses];
  return {complete,misses,chance,percent:Math.round(chance*100),attempt:misses+1,allowance,todayDucks,todayCorrect,capped,stamped:(s.stamps||[]).includes(date)};
 }
