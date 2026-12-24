@@ -1,24 +1,25 @@
-import {GROUPS,FACILITIES,WORLDS,EVENTS,SPECIALS,MOODS,LOVE_STEPS,SNACK_PRICE,SHOW_PRICE} from './data.js';
+import {GROUPS,FACILITIES,WORLDS,EVENTS,SPECIALS,MOODS,LOVE_STEPS,SNACK_PRICE,SHOW_PRICE,DUCK_TOTAL} from './data.js';
 import {MATH_TYPES} from './math.js';
 // Each entry is the chance used by the NEXT correct answer after that many misses.
-// 12회 수업용: 평균 정답 약 5개마다 한 마리, 8번째 정답에는 반드시 등장. 하루 만날 수 있는 수는 duckAllowance가 정한다.
-export const ARRIVAL_CHANCES=Object.freeze([0.05,0.10,0.15,0.22,0.30,0.42,0.60,1]);
+// 마무리 수업용: 남은 오리가 CATCH_UP보다 많으면 정답마다 한 마리, 그 뒤로는 60%, 놓치면 다음 정답에 반드시 등장.
+export const CATCH_UP=15, DROPS=50, COMPLETE_BONUS=1000;
+export const ARRIVAL_CHANCES=Object.freeze([0.60,1]);
 // 수업 계획: 12회. 남은 오리를 남은 수업 수로 나눠 그날 만날 수 있는 오리 수를 정한다(학생마다 다름).
 // 하루 오리 제한: false면 하루에 만날 수 있는 오리 수 제한 없이 확률로만 만난다. (true로 바꾸면 다시 켜짐)
 export const DAILY_LIMIT=false;
-export const PLAN_DAYS=12, STAMP_GOAL=12, STAMP_REWARDS=Object.freeze({4:300,8:500,12:1000});
+export const PLAN_DAYS=12, STAMP_GOAL=12, STAMP_REWARDS=Object.freeze({1:500,2:500,3:500,4:700,5:500,6:500,7:500,8:1000,9:500,10:500,11:500,12:2000});
 export function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
 function rollDay(s,date){if(!s.today||s.today.date!==date)s.today={date,correct:0,ducks:0};}
-export function duckAllowance(s,date=localDate()){const todayDucks=s.today&&s.today.date===date?s.today.ducks:0;const atStart=Math.max(0,33-s.owned.length+todayDucks);const before=(s.days||[]).filter(d=>d!==date).length;const remDays=Math.max(1,PLAN_DAYS-before);return Math.min(atStart,Math.max(1,Math.ceil(atStart/remDays)));}
+export function duckAllowance(s,date=localDate()){const todayDucks=s.today&&s.today.date===date?s.today.ducks:0;const atStart=Math.max(0,DUCK_TOTAL-s.owned.length+todayDucks);const before=(s.days||[]).filter(d=>d!==date).length;const remDays=Math.max(1,PLAN_DAYS-before);return Math.min(atStart,Math.max(1,Math.ceil(atStart/remDays)));}
 export function randomBag(seed){let x=seed>>>0;const rnd=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};return GROUPS.flatMap(g=>{const a=[...g];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;});}
 export function newState(seed=Math.floor(Math.random()*0xffffffff)){return {version:1,arrivalModel:2,arrivalMisses:0,seed,started:false,total:0,drops:0,owned:[1],bag:randomBag(seed),facilities:[],world:'garden',days:[],today:{date:'',correct:0,ducks:0},stamps:[],discoveries:[],snacks:{},moods:[],mood:{sky:'',water:''},names:{},target:null,settings:{grade:3,types:['g3_add','g3_mul','g3_div'],muted:false,volume:.55,fractionRules:{}},createdAt:Date.now(),lastSaved:Date.now(),completed:false};}
 export function sanitizeState(raw){
  if(!raw||raw.version!==1)throw Error('이 게임의 저장 파일이 아니에요.');
  const finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
  const s=newState(finite(raw.seed,1)>>>0);s.total=Math.min(100000,Math.max(0,Math.floor(finite(raw.total,0))));s.drops=Math.min(1000000,Math.max(0,Math.floor(finite(raw.drops,0))));
- s.owned=[...new Set([1,...(Array.isArray(raw.owned)?raw.owned:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=33)])];
- s.bag=[...(Array.isArray(raw.bag)?raw.bag:[]).filter(n=>Number.isInteger(n)&&n>=2&&n<=33),...randomBag(s.seed)].filter((x,i,a)=>a.indexOf(x)===i);
+ s.owned=[...new Set([1,...(Array.isArray(raw.owned)?raw.owned:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=DUCK_TOTAL)])];
+ s.bag=[...(Array.isArray(raw.bag)?raw.bag:[]).filter(n=>Number.isInteger(n)&&n>=2&&n<=DUCK_TOTAL),...randomBag(s.seed)].filter((x,i,a)=>a.indexOf(x)===i);
  // Ownership is authoritative: never reconstruct random arrivals from total answers.
  // Legacy saves retain all their ducks; the new lottery begins at 1%.
  s.arrivalMisses=raw.arrivalModel===2?Math.min(ARRIVAL_CHANCES.length-1,Math.max(0,Math.floor(finite(raw.arrivalMisses,0)))):0;
@@ -35,21 +36,21 @@ export function sanitizeState(raw){
  for(const k of ['sky','water']){const v=raw.mood?.[k];s.mood[k]=s.moods.includes(v)&&MOODS.some(m=>m.id===v&&m.kind===k)?v:'';}
  const set=plain(raw.settings)?raw.settings:{};s.settings.grade=Math.max(1,Math.min(6,Math.floor(finite(set.grade,3))));s.settings.types=Array.isArray(set.types)?[...new Set(set.types.filter(x=>MATH_TYPES.some(t=>t.id===x)))]:[];if(!s.settings.types.length)s.settings.types=MATH_TYPES.filter(t=>t.grade===s.settings.grade).map(t=>t.id);s.settings.muted=!!set.muted;s.settings.volume=Math.min(1,Math.max(0,finite(set.volume,.55)));
  s.settings.fractionRules={};for(let g=3;g<=6;g++){const r=set.fractionRules?.[g];s.settings.fractionRules[g]={mixed:r?.mixed===true,reduced:r?.reduced===true};}
- s.started=!!raw.started;s.createdAt=finite(raw.createdAt,Date.now());s.completed=s.owned.length===33;s.target=SPECIALS.some(x=>x.id===raw.target&&s.total>=x.need)&&!s.owned.includes(raw.target)?raw.target:null;return s;
+ s.started=!!raw.started;s.createdAt=finite(raw.createdAt,Date.now());s.completed=s.owned.length===DUCK_TOTAL;s.target=SPECIALS.some(x=>x.id===raw.target&&s.total>=x.need)&&!s.owned.includes(raw.target)?raw.target:null;return s;
 }
 export function progress(s,date=localDate()){
- const complete=s.owned.length>=33;
+ const complete=s.owned.length>=DUCK_TOTAL;
  const misses=Math.min(ARRIVAL_CHANCES.length-1,Math.max(0,Math.floor(Number(s.arrivalMisses)||0)));
  const allowance=complete?0:duckAllowance(s,date),todayDucks=s.today&&s.today.date===date?s.today.ducks:0,todayCorrect=s.today&&s.today.date===date?s.today.correct:0;
  const capped=DAILY_LIMIT&&!complete&&todayDucks>=allowance;
- const chance=complete||capped?0:ARRIVAL_CHANCES[misses];
+ const chance=complete||capped?0:DUCK_TOTAL-s.owned.length>CATCH_UP?1:ARRIVAL_CHANCES[misses];
  return {complete,misses,chance,percent:Math.round(chance*100),attempt:misses+1,allowance,todayDucks,todayCorrect,capped,stamped:(s.stamps||[]).includes(date)};
 }
 export function answerCorrect(s,rng=Math.random,date=localDate()){
  rollDay(s,date);if(!s.days.includes(date))s.days.push(date);
  const before=progress(s,date);let roll=null;
  if(!before.complete&&!before.capped){roll=rng();if(!Number.isFinite(roll)||roll<0||roll>=1)throw new RangeError('난수는 0 이상 1 미만이어야 해요.');}
- s.total++;s.drops+=20;s.today.correct++;let duck=null;
+ s.total++;s.drops+=DROPS;s.today.correct++;let duck=null;
  if(!before.complete&&!before.capped){
   if(roll<before.chance){
    duck=s.target&&!s.owned.includes(s.target)?s.target:s.bag.find(id=>!s.owned.includes(id));
@@ -59,9 +60,9 @@ export function answerCorrect(s,rng=Math.random,date=localDate()){
  let stamp=null;
  if(s.today.correct===STAMP_GOAL&&!s.stamps.includes(date)&&s.stamps.length<PLAN_DAYS){s.stamps.push(date);const reward=STAMP_REWARDS[s.stamps.length]||0;s.drops+=reward;stamp={count:s.stamps.length,reward};}
  let justCompleted=false;
- if(s.owned.length===33&&!s.completed){s.completed=true;s.drops+=300;justCompleted=true;}
+ if(s.owned.length===DUCK_TOTAL&&!s.completed){s.completed=true;s.drops+=COMPLETE_BONUS;justCompleted=true;}
  const after=progress(s,date);
- return {duck,drops:20,justCompleted,rolledChance:before.chance,nextChance:after.chance,capped:after.capped,justCapped:!before.capped&&after.capped,stamp};
+ return {duck,drops:DROPS,justCompleted,rolledChance:before.chance,nextChance:after.chance,capped:after.capped,justCapped:!before.capped&&after.capped,stamp};
 }
 export function buyFacility(s,id){const f=FACILITIES.find(x=>x.id===id);if(!f||s.facilities.includes(id)||s.total<f.need||s.drops<f.price)return false;s.drops-=f.price;s.facilities.push(id);return true;}
 export function chooseTarget(s,id){const d=SPECIALS.find(x=>x.id===id);if(!d||s.total<d.need||s.owned.includes(id))return false;s.target=id;return true;}

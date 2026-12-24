@@ -92,7 +92,8 @@ export class AudioEngine {
   }
 
   setScene(scene) {
-    if (!['garden', 'waterpark', 'rooftop'].includes(scene)) return;
+    if (!['garden', 'waterpark', 'rooftop', 'blossom', 'snow', 'space'].includes(scene)) return;
+    if (scene === 'space') scene = 'rooftop';
     this.scene = scene;
     if (!this.context || !this.unlocked) return;
     const now = this.context.currentTime;

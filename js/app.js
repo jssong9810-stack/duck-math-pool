@@ -1,5 +1,5 @@
-import { WORLDS, FACILITIES, EVENTS, SPECIALS, SAVE_KEY, MOODS, LOVE_STEPS, SNACK_PRICE, SHOW_PRICE } from './data.js';
-import { newState, sanitizeState, progress, answerCorrect, buyFacility, chooseTarget, availableEvents, discover, isWorldUnlocked, ARRIVAL_CHANCES, STAMP_GOAL, STAMP_REWARDS, PLAN_DAYS, DAILY_LIMIT, loveLevel, feedDuck, buyShow, chooseMood } from './state.js';
+import { WORLDS, FACILITIES, EVENTS, SPECIALS, SAVE_KEY, MOODS, LOVE_STEPS, SNACK_PRICE, SHOW_PRICE, DUCK_TOTAL } from './data.js';
+import { newState, sanitizeState, progress, answerCorrect, buyFacility, chooseTarget, availableEvents, discover, isWorldUnlocked, ARRIVAL_CHANCES, STAMP_GOAL, STAMP_REWARDS, PLAN_DAYS, DAILY_LIMIT, loveLevel, feedDuck, buyShow, chooseMood, DROPS, COMPLETE_BONUS } from './state.js';
 import { MATH_TYPES, generateQuestion, gradeAnswer, formatAnswer } from './math.js';
 import { AudioEngine } from './audio.js';
 import { PoolScene } from './scene.js';
@@ -76,20 +76,20 @@ function save() {
 
 function updateHeader() {
   $('#drops').textContent = state.drops.toLocaleString();
-  $('#owned').textContent = `${state.owned.length} / 33`;
+  $('#owned').textContent = `${state.owned.length} / ${DUCK_TOTAL}`;
   $('#correct-total').textContent = state.total.toLocaleString();
-  const p = progress(state), complete = state.owned.length === 33;
-  $('#arrival-title').textContent = complete ? '서른세 마리, 모두 만났어요!' : p.capped ? '오늘의 오리를 다 만났어요' : `오리 등장 확률 ${p.percent}%`;
-  $('#arrival-number').textContent = complete ? '33 / 33' : DAILY_LIMIT ? `오늘 ${p.todayDucks} / ${p.allowance}` : `${String(state.owned.length).padStart(2, '0')} → ${String(Math.min(33, state.owned.length + 1)).padStart(2, '0')}`;
+  const p = progress(state), complete = state.owned.length === DUCK_TOTAL;
+  $('#arrival-title').textContent = complete ? '마흔세 마리, 모두 만났어요!' : p.capped ? '오늘의 오리를 다 만났어요' : `오리 등장 확률 ${p.percent}%`;
+  $('#arrival-number').textContent = complete ? `${DUCK_TOTAL} / ${DUCK_TOTAL}` : DAILY_LIMIT ? `오늘 ${p.todayDucks} / ${p.allowance}` : `${String(state.owned.length).padStart(2, '0')} → ${String(Math.min(DUCK_TOTAL, state.owned.length + 1)).padStart(2, '0')}`;
   $('#gauge-fill').style.width = `${complete ? 100 : p.percent}%`;
-  const gauge = $('.gauge'); gauge.setAttribute('aria-valuemin', '0'); gauge.setAttribute('aria-valuemax', '100'); gauge.setAttribute('aria-valuenow', String(complete ? 100 : p.percent)); gauge.setAttribute('aria-label', complete ? '오리 수집 완료' : '다음 정답의 오리 등장 확률'); gauge.setAttribute('aria-valuetext', complete ? '33종 수집 완료' : `${p.percent}%`);
+  const gauge = $('.gauge'); gauge.setAttribute('aria-valuemin', '0'); gauge.setAttribute('aria-valuemax', '100'); gauge.setAttribute('aria-valuenow', String(complete ? 100 : p.percent)); gauge.setAttribute('aria-label', complete ? '오리 수집 완료' : '다음 정답의 오리 등장 확률'); gauge.setAttribute('aria-valuetext', complete ? `${DUCK_TOTAL}종 수집 완료` : `${p.percent}%`);
   $('#gauge-text').textContent = complete ? `누적 정답 ${state.total}개` : p.capped ? '다음 시간에 새 오리가 기다려요' : '정답을 맞히면 이 확률로 추첨!';
   $('#gauge-left').textContent = complete ? '물놀이와 문제 풀기는 계속!' : p.capped ? '물방울과 도장은 계속 모여요' : p.percent === 100 ? '다음 정답에는 확정 등장!' : `미등장 ${p.misses}회 · 실패하면 확률 UP`;
   $('#target-label').classList.toggle('hidden', !state.target || complete);
   $('#target-label').textContent = state.target && !complete ? `⚑ ${originalName(state.target)} 초대 중 · 당첨되면 등장` : '';
   const world = WORLDS.find(w => w.id === state.world) || WORLDS[0];
   $('#world-name').textContent = world.name; $('#world-description').textContent = world.description;
-  $('#world').classList.toggle('night', world.id === 'rooftop');
+  $('#world').classList.toggle('night', ['rooftop', 'space'].includes(world.id));
   const sound = $('#sound-toggle'); sound.textContent = state.settings.muted ? '♪̸' : '♫';
   sound.setAttribute('aria-label', state.settings.muted ? '소리 켜기' : '소리 끄기'); sound.setAttribute('aria-pressed', String(!state.settings.muted)); sound.title = state.settings.muted ? '소리 켜기' : '소리 끄기';
   $('#new-discovery-dot').classList.toggle('hidden', !unreadDiscoveries.size && !availableEvents(state).length);
@@ -139,7 +139,7 @@ function questionMarkup(q) {
 }
 
 function renderWelcome() {
-  panel.innerHTML = `<div class="eyebrow">A LITTLE POOL OF POSSIBILITIES</div><h2>한 문제를 풀면,<br>새 친구가 가까워져요.</h2><p>노란 오리 한 마리로 시작해요.<br>문제를 풀고, 수영장을 꾸미고,<br>오리들 사이의 작은 사건을 찾아보세요.</p><div class="welcome-duck" aria-hidden="true"><svg viewBox="0 0 150 115"><ellipse cx="75" cy="95" rx="58" ry="9" fill="#dce8d2"/><path d="M25 79C12 55 22 58 37 65C33 44 43 14 70 18C97 20 99 49 89 62C118 70 113 98 76 98C48 98 31 92 25 79" fill="#edc86b"/><path d="M91 43Q113 44 117 53Q107 62 91 56Z" fill="#e6a15a"/><circle cx="79" cy="42" r="4" fill="#3e5545"/><path d="M31 72Q46 73 50 86" stroke="#ddbb62" fill="none" stroke-width="7" stroke-linecap="round"/></svg></div><button class="primary" data-action="enter-code">입장 코드 넣고 시작하기</button><p style="text-align:center"><span class="tiny-pill">시간제한 없어요</span> <span class="tiny-pill">수업마다 새 오리와 도장</span></p><p class="qfooter">한 문제에 45초라면 33종 수집은 평균 약 72분이에요.<br>확률에 따라 더 빠르거나 늦어질 수 있어요.<br>틀려도 괜찮아요. 힌트를 보고 다시 풀면 돼요.<br>기록은 이 브라우저에 자동으로 저장됩니다.</p>`;
+  panel.innerHTML = `<div class="eyebrow">A LITTLE POOL OF POSSIBILITIES</div><h2>한 문제를 풀면,<br>새 친구가 가까워져요.</h2><p>노란 오리 한 마리로 시작해요.<br>문제를 풀고, 수영장을 꾸미고,<br>오리들 사이의 작은 사건을 찾아보세요.</p><div class="welcome-duck" aria-hidden="true"><svg viewBox="0 0 150 115"><ellipse cx="75" cy="95" rx="58" ry="9" fill="#dce8d2"/><path d="M25 79C12 55 22 58 37 65C33 44 43 14 70 18C97 20 99 49 89 62C118 70 113 98 76 98C48 98 31 92 25 79" fill="#edc86b"/><path d="M91 43Q113 44 117 53Q107 62 91 56Z" fill="#e6a15a"/><circle cx="79" cy="42" r="4" fill="#3e5545"/><path d="M31 72Q46 73 50 86" stroke="#ddbb62" fill="none" stroke-width="7" stroke-linecap="round"/></svg></div><button class="primary" data-action="enter-code">입장 코드 넣고 시작하기</button><p style="text-align:center"><span class="tiny-pill">시간제한 없어요</span> <span class="tiny-pill">수업마다 새 오리와 도장</span></p><p class="qfooter">틀려도 괜찮아요. 힌트를 보고 다시 풀면 돼요.<br>기록은 이 브라우저에 자동으로 저장됩니다.</p>`;
 }
 
 function ensureQuestion() {
@@ -173,7 +173,7 @@ function renderMath() {
   const inputHint = q.answerHint || (q.inputKind === 'fraction' ? '예: 3/4, 1 1/2 또는 2' : q.inputKind === 'decimal' ? '소수점도 입력할 수 있어요' : '계산한 수를 써 주세요');
   const rules = state.settings.fractionRules?.[q.grade] || {};
   const formatRules = q.inputKind === 'fraction' ? [q.requiredForm === 'improper' ? '가분수로 쓰세요.' : q.requiredForm === 'mixed' ? '대분수로 쓰세요.' : rules.mixed ? '가분수인 답은 대분수로 쓰세요.' : '', rules.reduced || q.requireReduced || q.requiredForm === 'reduced' ? '기약분수로 약분하세요.' : ''].filter(Boolean).join(' ') : '';
-  panel.innerHTML = `<div class="qhead"><span class="qtype">${h(type?.label || '수학 문제')}</span><span class="qnumber">QUESTION ${String(state.total + (answered ? 0 : 1)).padStart(3, '0')}</span></div><div class="eyebrow">ONE ANSWER, ONE STEP CLOSER</div><h3>${answered ? '잘했어요, 한 걸음 더!' : '빈칸에 들어갈 수는?'}</h3>${questionVisual(q)}<div class="question${q.display.some(t => (t.text || '').length > 12) ? ' word-question' : ''}" aria-label="${h(q.prompt)}">${questionMarkup(q)}</div><form id="answer-form" novalidate><label class="answer-label" for="answer-input">나의 답</label><input class="answer${answered ? ' good' : ''}" id="answer-input" name="answer" type="text" inputmode="${['fraction','pair','time','comparison','remainder'].includes(q.inputKind) ? 'text' : q.inputKind === 'decimal' ? 'decimal' : 'numeric'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" value="${h(currentInput)}" ${answered ? 'readonly' : ''} aria-describedby="answer-guide feedback"><div class="answer-row"><span id="answer-guide">${h(inputHint)}</span><button type="button" class="linkbtn" data-action="hint">힌트 보기</button></div>${formatRules ? `<div class="answer-format-rule">${h(formatRules)} 자연수가 답이면 자연수만 써도 돼요.</div>` : ''}<div id="feedback" class="feedback ${h(feedbackKind)}" role="status">${h(feedback)}</div><div id="hint-slot">${hintShown && !answered ? `<div class="hint-box">${h(q.hint)}</div>` : ''}${answered ? `<div class="hint-box">${mathText(q.explanation)}<br>정답: ${mathText(formatAnswer(q, state.settings.fractionRules?.[q.grade] || {}))}</div>` : ''}</div>${answered ? '<button class="primary" type="button" data-action="next">다음 문제 풀기 →</button>' : '<button class="primary" type="submit">정답 확인</button>'}</form><div class="qfooter">${state.owned.length === 33 ? '모든 오리를 만났어요! 물방울을 모아 수영장을 더 꾸며 보세요.' : '정답마다 물방울 20개를 받아요.<br>오리는 중복 없이 새 친구로 찾아와요.'}<br>${(() => { const sp = progress(state); return `<span class="stamp-line">${sp.stamped ? '오늘의 도장 완료 ✓' : `오늘의 도장까지 정답 ${Math.max(0, STAMP_GOAL - sp.todayCorrect)}개`} · <button data-action="stamps">도장판 ${state.stamps.length} / ${PLAN_DAYS}</button></span><br>`; })()}${state.room ? `<span class="room-chip">입장 코드 ${h(formatCode(state.room.code))}</span> · ${[...new Set(state.settings.types.map(id => typeMap.get(id)?.grade))].sort().join(', ')}학년 ${state.settings.types.length}가지 유형<br>` : ''}<button data-action="enter-code">${state.room ? '다른 입장 코드 넣기' : '입장 코드 넣기'}</button>${saveWarning ? '<br>자동 저장이 어려워요. 설정(⚙)에서 기록을 백업해 주세요.' : ''}</div>`;
+  panel.innerHTML = `<div class="qhead"><span class="qtype">${h(type?.label || '수학 문제')}</span><span class="qnumber">QUESTION ${String(state.total + (answered ? 0 : 1)).padStart(3, '0')}</span></div><div class="eyebrow">ONE ANSWER, ONE STEP CLOSER</div><h3>${answered ? '잘했어요, 한 걸음 더!' : '빈칸에 들어갈 수는?'}</h3>${questionVisual(q)}<div class="question${q.display.some(t => (t.text || '').length > 12) ? ' word-question' : ''}" aria-label="${h(q.prompt)}">${questionMarkup(q)}</div><form id="answer-form" novalidate><label class="answer-label" for="answer-input">나의 답</label><input class="answer${answered ? ' good' : ''}" id="answer-input" name="answer" type="text" inputmode="${['fraction','pair','time','comparison','remainder'].includes(q.inputKind) ? 'text' : q.inputKind === 'decimal' ? 'decimal' : 'numeric'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" value="${h(currentInput)}" ${answered ? 'readonly' : ''} aria-describedby="answer-guide feedback"><div class="answer-row"><span id="answer-guide">${h(inputHint)}</span><button type="button" class="linkbtn" data-action="hint">힌트 보기</button></div>${formatRules ? `<div class="answer-format-rule">${h(formatRules)} 자연수가 답이면 자연수만 써도 돼요.</div>` : ''}<div id="feedback" class="feedback ${h(feedbackKind)}" role="status">${h(feedback)}</div><div id="hint-slot">${hintShown && !answered ? `<div class="hint-box">${h(q.hint)}</div>` : ''}${answered ? `<div class="hint-box">${mathText(q.explanation)}<br>정답: ${mathText(formatAnswer(q, state.settings.fractionRules?.[q.grade] || {}))}</div>` : ''}</div>${answered ? '<button class="primary" type="button" data-action="next">다음 문제 풀기 →</button>' : '<button class="primary" type="submit">정답 확인</button>'}</form><div class="qfooter">${state.owned.length === DUCK_TOTAL ? '모든 오리를 만났어요! 물방울을 모아 수영장을 더 꾸며 보세요.' : `정답마다 물방울 ${DROPS}개를 받아요.<br>오리는 중복 없이 새 친구로 찾아와요.`}<br>${(() => { const sp = progress(state); return `<span class="stamp-line">${sp.stamped ? '오늘의 도장 완료 ✓' : `오늘의 도장까지 정답 ${Math.max(0, STAMP_GOAL - sp.todayCorrect)}개`} · <button data-action="stamps">도장판 ${state.stamps.length} / ${PLAN_DAYS}</button></span><br>`; })()}${state.room ? `<span class="room-chip">입장 코드 ${h(formatCode(state.room.code))}</span> · ${[...new Set(state.settings.types.map(id => typeMap.get(id)?.grade))].sort().join(', ')}학년 ${state.settings.types.length}가지 유형<br>` : ''}<button data-action="enter-code">${state.room ? '다른 입장 코드 넣기' : '입장 코드 넣기'}</button>${saveWarning ? '<br>자동 저장이 어려워요. 설정(⚙)에서 기록을 백업해 주세요.' : ''}</div>`;
 }
 
 const hearts = id => { const n = loveLevel(state, id); return `<span class="hearts" role="img" aria-label="친밀도 ${n}단계">${'♥'.repeat(n)}<i>${'♥'.repeat(5 - n)}</i></span>`; };
@@ -192,7 +192,7 @@ function renderShop() {
 }
 
 function renderCollection() {
-  panel.innerHTML = `<div class="collection-top"><h3>우리 수영장의 친구들</h3><span>${state.owned.length} / 33종</span></div><p>만난 오리를 누르면 가까이 볼 수 있어요.<br>이름도 새로 붙여 줄 수 있습니다.</p><div class="collection">${Array.from({ length: 33 }, (_, i) => i + 1).map(id => {
+  panel.innerHTML = `<div class="collection-top"><h3>우리 수영장의 친구들</h3><span>${state.owned.length} / ${DUCK_TOTAL}종</span></div><p>만난 오리를 누르면 가까이 볼 수 있어요.<br>이름도 새로 붙여 줄 수 있습니다.</p><div class="collection">${Array.from({ length: DUCK_TOTAL }, (_, i) => i + 1).map(id => {
     const owned = state.owned.includes(id), thumbnail = thumbnails.get(id);
     return `<button class="duckcard${owned ? '' : ' locked'}" data-action="select-duck" data-id="${id}" ${owned ? `aria-label="${h(duckName(id))} 자세히 보기"` : 'disabled aria-label="아직 만나지 못한 오리"'}><small>${String(id).padStart(2, '0')}</small>${owned && thumbnail ? `<img src="${h(thumbnail)}" alt="${h(originalName(id))}">` : `<div class="ghost" data-thumbnail="${id}">${owned ? '· ·' : '?'}</div>`}<strong>${owned ? h(duckName(id)) : '아직 만나지 못했어요'}</strong>${owned ? hearts(id) : ''}</button>`;
   }).join('')}</div>`;
@@ -258,7 +258,7 @@ function renderSettings(error = '') {
       ${g >= 3 ? `<fieldset class="fraction-settings"><legend>분수 정답 설정</legend><p>${g}학년 분수 문제에 적용돼요.${g === 3 ? ' 분수 바꾸기는 문제에서 요구한 모양으로 답해요.' : ''}</p><div class="fraction-rule-grid"><label><input type="checkbox" data-rule="mixed" data-grade="${g}" ${rules.mixed ? 'checked' : ''}>가분수 정답은 대분수로 나타내야 정답 인정</label><label><input type="checkbox" data-rule="reduced" data-grade="${g}" ${rules.reduced ? 'checked' : ''}>기약분수로 약분해야 정답 인정</label></div></fieldset>` : ''}</div></section>`;
     }).join('')}</div>
     <p class="curriculum-note">2022 개정 수학 교육과정의 1~2·3~4·5~6학년군 학습 내용을 바탕으로 구성했어요. 학년별 목록은 제공된 사진을 따르며, 심화·연계 연습도 포함합니다.</p>
-    <details class="game-settings"><summary>소리와 저장 기록 설정</summary><div class="modal-line"><label for="volume-control">소리 크기</label><input id="volume-control" data-setting="volume" type="range" min="0" max="1" step="0.05" value="${draft.volume}" aria-label="소리 크기"><button class="secondary" data-action="settings-mute">${draft.muted ? '소리 켜기' : '소리 끄기'}</button></div><div class="help">시간제한은 없어요. 틀려도 보상은 줄어들지 않아요.<br>정답마다 오리 등장 추첨! 못 만나면 확률이 조금씩 올라가고, 8번째 정답에는 반드시 만나요.<br>수업 날마다 정답 12개를 맞히면 도장 하나! 4·8·12번째 도장에는 보너스 물방울이 있어요.</div><div class="modal-line"><button class="secondary" data-action="backup">기록 백업하기</button><button class="secondary" data-action="restore">백업 불러오기</button><button class="danger" data-action="reset-request">처음부터 다시</button></div></details>
+    <details class="game-settings"><summary>소리와 저장 기록 설정</summary><div class="modal-line"><label for="volume-control">소리 크기</label><input id="volume-control" data-setting="volume" type="range" min="0" max="1" step="0.05" value="${draft.volume}" aria-label="소리 크기"><button class="secondary" data-action="settings-mute">${draft.muted ? '소리 켜기' : '소리 끄기'}</button></div><div class="help">시간제한은 없어요. 틀려도 보상은 줄어들지 않아요.<br>정답마다 오리 등장 추첨! 못 만나면 바로 다음 정답에는 반드시 만나요.<br>수업 날마다 정답 12개를 맞히면 도장 하나! 도장마다 보너스 물방울이 있고, 4·8·12번째는 더 커요.</div><div class="modal-line"><button class="secondary" data-action="backup">기록 백업하기</button><button class="secondary" data-action="restore">백업 불러오기</button><button class="danger" data-action="reset-request">처음부터 다시</button></div></details>
     <div class="selection-bottom"><div id="settings-error" class="feedback error" role="status">${h(error)}</div><button class="primary" data-action="apply-settings">${settingsStart ? '선택한 문제로 수영장 출발!' : '선택한 유형으로 풀기'} <span id="selection-button-count">(${draft.types.size}개)</span></button></div>`;
   const scroll = modal.scrollTop;
   if (modalKind === 'settings' && !modalBack.hidden) { modal.innerHTML = html; modal.scrollTop = scroll; }
@@ -272,7 +272,7 @@ function openStudentSettings() {
     <p>푸는 문제는 선생님이 정한 방에 따라 정해져요.</p>${room}
     <div class="modal-line"><button class="secondary" data-action="enter-code">${state.room ? '다른 입장 코드 넣기' : '입장 코드 넣기'}</button></div>
     <div class="modal-line"><label for="volume-control">소리 크기</label><input id="volume-control" data-setting="volume-live" type="range" min="0" max="1" step="0.05" value="${state.settings.volume}" aria-label="소리 크기"><button class="secondary" data-action="student-mute">${state.settings.muted ? '소리 켜기' : '소리 끄기'}</button></div>
-    <div class="help">시간제한은 없어요. 틀려도 보상은 줄어들지 않아요.<br>정답마다 오리 등장 추첨! 못 만나면 확률이 조금씩 올라가고, 8번째 정답에는 반드시 만나요.<br>수업 날마다 정답 12개를 맞히면 도장 하나! 4·8·12번째 도장에는 보너스 물방울이 있어요.</div>
+    <div class="help">시간제한은 없어요. 틀려도 보상은 줄어들지 않아요.<br>정답마다 오리 등장 추첨! 못 만나면 바로 다음 정답에는 반드시 만나요.<br>수업 날마다 정답 12개를 맞히면 도장 하나! 도장마다 보너스 물방울이 있고, 4·8·12번째는 더 커요.</div>
     <div class="modal-line"><button class="secondary" data-action="backup">기록 백업하기</button><button class="secondary" data-action="restore">백업 불러오기</button><button class="danger" data-action="reset-request">처음부터 다시</button></div>`);
 }
 
@@ -283,7 +283,7 @@ function showStamps() {
     return `<div class="stamp-slot${d ? ' on' : ''}${reward ? ' bonus' : ''}"><span class="stamp-mark" aria-hidden="true">${d ? '꽥' : ''}</span><small>${h(label)}</small>${reward ? `<em>+${reward}</em>` : ''}</div>`;
   }).join('');
   const p = progress(state);
-  openModal('stamps', `${modalHead('수업 도장판')}<p>수업 날마다 정답 ${STAMP_GOAL}개를 맞히면 도장 하나를 받아요.<br>4·8·12번째 도장에는 보너스 물방울이 있어요.</p><div class="stamp-grid" role="list" aria-label="도장 ${state.stamps.length}개 / ${PLAN_DAYS}칸">${slots}</div><div class="help">${p.stamped ? '오늘의 도장을 이미 받았어요.' : `오늘 정답 ${p.todayCorrect} / ${STAMP_GOAL}개`} · 모은 도장 ${state.stamps.length} / ${PLAN_DAYS}</div>`);
+  openModal('stamps', `${modalHead('수업 도장판')}<p>수업 날마다 정답 ${STAMP_GOAL}개를 맞히면 도장 하나를 받아요.<br>도장마다 보너스 물방울이 있고, 4·8·12번째는 더 커요.</p><div class="stamp-grid" role="list" aria-label="도장 ${state.stamps.length}개 / ${PLAN_DAYS}칸">${slots}</div><div class="help">${p.stamped ? '오늘의 도장을 이미 받았어요.' : `오늘 정답 ${p.todayCorrect} / ${STAMP_GOAL}개`} · 모은 도장 ${state.stamps.length} / ${PLAN_DAYS}</div>`);
 }
 
 function updateSelectionCounts() {
@@ -317,7 +317,7 @@ function showDiscoveries() {
   unreadDiscoveries.clear(); updateHeader();
   openModal('discoveries', `${modalHead('오리들의 작은 사건')}<p>${state.discoveries.length} / ${EVENTS.length}가지 장면을 발견했어요.<br>친구들이 모이면, 물 위에서 뜻밖의 일이 생깁니다.</p>${EVENTS.map(e => {
     const found = state.discoveries.includes(e.id), ready = e.ids.every(id => state.owned.includes(id));
-    const chips = e.id === 'all33' ? `<span class="chip${ready ? '' : ' missing'}">오리 33종 모두 · ${state.owned.length} / 33</span>` : e.ids.map(id => `<span class="chip${state.owned.includes(id) ? '' : ' missing'}">${state.owned.includes(id) ? h(duckName(id)) : `? 오리 ${String(id).padStart(2, '0')}`}</span>`).join('');
+    const chips = e.kind === 'finale' ? `<span class="chip${ready ? '' : ' missing'}">오리 ${e.ids.length}종 모두 · ${Math.min(e.ids.length, state.owned.length)} / ${e.ids.length}</span>` : e.ids.map(id => `<span class="chip${state.owned.includes(id) ? '' : ' missing'}">${state.owned.includes(id) ? h(duckName(id)) : `? 오리 ${String(id).padStart(2, '0')}`}</span>`).join('');
     return `<article class="eventcard${found ? '' : ' locked'}"><h4>${found ? `✧ ${h(e.name)}` : ready ? '✧ 곧 새로운 장면이 생겨요' : '? 아직 발견하지 못한 장면'}</h4><div class="chips">${chips}</div><p>${found ? h(e.description) : ready ? '메뉴를 닫고 친구들을 잠시 지켜봐 주세요.' : '이 친구들이 한자리에 모이면 어떤 일이 생길까요?'}</p>${found ? `<button class="secondary" data-action="replay" data-id="${h(e.id)}" ${eventRunning ? 'disabled' : ''}>다시 구경하기</button>` : ''}</article>`;
   }).join('')}`);
 }
@@ -412,7 +412,7 @@ function submitAnswer() {
   answered = true; lastCorrectAt = performance.now(); feedbackKind = 'success';
   const beforeWorlds = new Set(WORLDS.filter(w => isWorldUnlocked(state, w.id)).map(w => w.id));
   const result = answerCorrect(state); feedback = `정답이에요! 물방울 ${result.drops}개를 받았어요.`;
-  if (!result.justCompleted && state.owned.length < 33) feedback += result.duck ? (result.capped ? ' 새 오리 등장! 오늘 만날 오리는 다 만났어요. 다음 시간에 또 만나요!' : ` 새 오리 등장! 다음 확률은 ${Math.round(ARRIVAL_CHANCES[0] * 100)}%예요.`) : result.rolledChance === 0 ? ' 오늘의 오리는 다 만났어요. 물방울과 도장은 계속 모여요!' : ` 이번에는 아쉽게 지나갔어요. 다음 등장 확률 ${progress(state).percent}%!`;
+  if (!result.justCompleted && state.owned.length < DUCK_TOTAL) feedback += result.duck ? (result.capped ? ' 새 오리 등장! 오늘 만날 오리는 다 만났어요. 다음 시간에 또 만나요!' : ` 새 오리 등장! 다음 확률은 ${progress(state).percent}%예요.`) : result.rolledChance === 0 ? ' 오늘의 오리는 다 만났어요. 물방울과 도장은 계속 모여요!' : ` 이번에는 아쉽게 지나갔어요. 다음 등장 확률 ${progress(state).percent}%!`;
   if (result.stamp) { feedback += ' 오늘의 도장 쾅!'; setTimeout(() => toast(`도장 쾅! 도장 ${result.stamp.count} / ${PLAN_DAYS}`, result.stamp.reward ? `보너스 물방울 ${result.stamp.reward}개를 받았어요.` : '다음 수업에도 도장을 모아요.', 'arrival', 6500), 600); }
   save(); audio.play('correct'); updateHeader(); renderMath();
   if (result.duck) {
@@ -426,7 +426,7 @@ function submitAnswer() {
     });
   }
   for (const w of WORLDS) if (!beforeWorlds.has(w.id) && isWorldUnlocked(state, w.id)) toast(`${w.name}이 열렸어요!`, '아래의 공간 메뉴에서 새로운 풍경으로 이동해 보세요.', 'arrival', 7500);
-  if (result.justCompleted) toast('서른세 마리, 모두 만났어요!', '완주 선물 물방울 300개! 이제 친구들의 마지막 축제를 기다려 보세요.', 'arrival', 9500);
+  if (result.justCompleted) toast('마흔세 마리, 모두 만났어요!', `완주 선물 물방울 ${COMPLETE_BONUS}개! 이제 친구들의 마지막 축제를 기다려 보세요.`, 'arrival', 9500);
   scheduleEvents(result.duck ? 3000 : 750);
 }
 
@@ -520,7 +520,7 @@ function restoreFromText(text) {
     const parsed = JSON.parse(text);
     if (parsed.game && parsed.game !== 'duck-math-pool') throw Error('이 게임의 저장 파일이 아니에요.');
     const next = cleanState(parsed.state || parsed);
-    openModal('restore-confirm', `${modalHead('이 기록을 불러올까요?')}<p>현재 기록 대신 백업 파일의 기록으로 바뀝니다.</p><div class="help">만난 오리 ${next.owned.length} / 33종<br>누적 정답 ${next.total}개<br>물방울 ${next.drops}개</div><div class="modal-line"><button class="secondary" data-action="close-modal">취소</button><button class="secondary" data-action="backup">현재 기록 백업하기</button></div><button class="primary" data-action="restore-confirm">이 기록으로 이어 하기</button>`);
+    openModal('restore-confirm', `${modalHead('이 기록을 불러올까요?')}<p>현재 기록 대신 백업 파일의 기록으로 바뀝니다.</p><div class="help">만난 오리 ${next.owned.length} / ${DUCK_TOTAL}종<br>누적 정답 ${next.total}개<br>물방울 ${next.drops}개</div><div class="modal-line"><button class="secondary" data-action="close-modal">취소</button><button class="secondary" data-action="backup">현재 기록 백업하기</button></div><button class="primary" data-action="restore-confirm">이 기록으로 이어 하기</button>`);
     pendingRestore = next;
   } catch (error) { toast('백업 파일을 읽지 못했어요', error instanceof SyntaxError ? 'JSON 백업 파일인지 확인해 주세요.' : error.message || '이 게임에서 받은 백업 파일을 골라 주세요.', '', 7500); }
 }
@@ -631,12 +631,12 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('beforeunload', () => { if (state.started) save(); });
 
-const catalogReady = Promise.all(['ducks_01_10.json', 'ducks_11_33.json'].map(async file => {
+const catalogReady = Promise.all(['ducks_01_10.json', 'ducks_11_33.json', 'ducks_34_43.json'].map(async file => {
   const response = await fetch(new URL(`../assets/ducks/${file}`, import.meta.url)); if (!response.ok) throw Error('catalog');
   const data = await response.json(); if (!Array.isArray(data)) throw Error('catalog'); return data;
 })).then(arrays => {
-  catalog = arrays.flat().filter(item => Number.isInteger(item.id) && item.id >= 1 && item.id <= 33 && typeof item.filename === 'string').sort((a, b) => a.id - b.id);
-  if (new Set(catalog.map(x => x.id)).size !== 33) throw Error('catalog');
+  catalog = arrays.flat().filter(item => Number.isInteger(item.id) && item.id >= 1 && item.id <= DUCK_TOTAL && typeof item.filename === 'string').sort((a, b) => a.id - b.id);
+  if (new Set(catalog.map(x => x.id)).size !== DUCK_TOTAL) throw Error('catalog');
   catalogMap = new Map(catalog.map(x => [x.id, x])); for (const item of catalog) thumbnails.set(item.id, `./assets/ducks/previews/thumb_${String(item.id).padStart(2, '0')}.webp`); updateHeader(); if (tab === 'collection') renderCollection();
   return catalog;
 }).catch(error => { catalogFailed = true; sceneError(error?.message); return []; });

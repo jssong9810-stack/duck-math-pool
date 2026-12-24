@@ -7,7 +7,7 @@ export const CLOUDS=[[-11.6,1.35,-3.6,1.05],[11.5,1.2,3.7,.95],[-8.5,1.05,8.5,.7
 export const STAR_LAMPS=[[-7,.9,5.9],[-3.7,.85,5.9],[3.4,.9,5.9],[7,.85,5.9],[-8.8,.9,-2.5],[8.8,.9,2.5]];
 export function starShape(radius=1){const s=new T.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?radius*.43:radius;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y);}s.closePath();return s;}
 export function addAtmosphere(env,world){
-  if(world==='garden')return;
+  if(world!=='waterpark'&&world!=='rooftop')return;
   const group=new T.Group();group.name='WorldAtmosphere';env.add(group);
   const make=(geometry,material,p)=>{const m=new T.Mesh(geometry,material);m.position.set(...p);m.castShadow=false;m.receiveShadow=false;group.add(m);return m;};
   if(world==='waterpark'){
